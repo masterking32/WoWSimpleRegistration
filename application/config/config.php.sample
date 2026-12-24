@@ -84,7 +84,7 @@ $config['disable_changepassword'] = false; // Set to true to disable password ch
 $config['multiple_email_use'] = false; // Change to true to allow creation of multiple accounts with the same email.
 
 // Template Selection - Choose which template to use for the appearance of your website.
-$config['template'] = 'light'; // Available templates: light, advance, icecrown, kaelthas, battleforazeroth, legion, legion-advance.
+$config['template'] = 'light'; // Available templates: light, advance, icecrown, kaelthas, battleforazeroth, legion, legion-advance, midnight, pandaria.
 
 // Leave blank for theme artwork (server expansion for Light and Advance), or choose a set or filename from template/wallpapers.
 $config['wallpaper'] = ''; // 8 Shadowlands, 9 Dragonflight, 10 The War Within, 11 Midnight.

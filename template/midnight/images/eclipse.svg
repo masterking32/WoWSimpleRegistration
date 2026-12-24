@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 112" fill="none">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ab7745"/><stop offset=".42" stop-color="#fff3c9"/>
+      <stop offset=".62" stop-color="#d1ac69"/><stop offset="1" stop-color="#886135"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop offset=".27" stop-color="#e0e5ff"/><stop offset=".52" stop-color="#8f8bfc"/>
+      <stop offset="1" stop-color="#5246d4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orb" cx="30%" cy="20%" r="80%">
+      <stop stop-color="#39347b"/><stop offset=".6" stop-color="#1b1441"/><stop offset=".9" stop-color="#100e24"/><stop offset="1" stop-color="#6650ac"/>
+    </radialGradient>
+    <g id="wing">
+      <path d="M143 45 100 48 32 36l59 18-88 2 103 3q38 1 54 28l-8-27Z" fill="#14132e"/>
+      <path d="m141 47-27 1-88-14 80 20L3 56l103 2q34 0 54 28l-13-24-36-6 28-2-29-4Z" fill="url(#gold)"/>
+      <path d="M139 45 83 21l46 27m-13 12q27 6 37 28M91 68l24-6" stroke="#f7db97"/>
+      <path d="m121 56 10-4 9 4-9 4Z" fill="#bcbeff"/>
+      <path d="m86 48 2 6 5 2-5 2-2 6-2-6-5-2 5-2Z" fill="#fff3c9"/>
+    </g>
+  </defs>
+  <circle cx="180" cy="56" r="44" fill="#0c0b21" stroke="#b99866"/>
+  <use href="#wing"/><use href="#wing" transform="translate(360) scale(-1 1)"/>
+  <g transform="translate(180 56)">
+    <circle r="39" stroke="#e0c47e" stroke-dasharray="1 4.1" stroke-width="3"/>
+    <circle r="35" stroke="url(#gold)" stroke-width="2"/>
+    <path d="m0-55 6 20 17 12 11 17 12 6-12 6-11 17L6 35 0 55l-6-20-17-12-11-17-12-6 12-6 11-17 17-12Z" stroke="#e4bd7d" fill="#20163e"/>
+    <path d="M-26-26 0-19l26-7-7 26 7 26-26-7-26 7 7-26Z" stroke="url(#gold)" fill="#100d28"/>
+    <circle r="35" fill="url(#halo)"/>
+    <circle r="22" fill="url(#orb)" stroke="#eee0ff"/>
+    <path d="M10-19A22 22 0 0 0-7 21 21 21 0 0 1 10-19" fill="#ffefc0"/>
+    <path d="M0-29 3-5 14 0 3 5 0 29-3 5-14 0-3-5Z" fill="#fff6e3"/>
+    <path d="m0-6 3 6-3 6-3-6Z" fill="#8877db"/>
+  </g>
+</svg>

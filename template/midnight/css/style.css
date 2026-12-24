@@ -1,0 +1,134 @@
+/* Midnight */
+:root {
+    --paper: #0b0a20;
+    --ink: #fff5dc;
+    --text: #ebe9ff;
+    --muted: #c3c0e0;
+    --trim: #f3cf86;
+    --accent: #ffdb91;
+    --focus: #bfcbff;
+    --edge: #7772a5;
+    --line: #50486b;
+    --tint: #312954;
+    --field: #09091fda;
+    --surface: radial-gradient(ellipse at top, #282054fb, #14112efa 53%, #0c0a20fa);
+    --cta: linear-gradient(#ffe69e, #f8cc77 46%, #d89e4a);
+    --button-ink: #27142d;
+    --layout: row-reverse;
+    --layout-rtl: row;
+    --align: center;
+    --radius: 5px;
+}
+.masthead {
+    background: linear-gradient(110deg, #0b0a20, #1d183a, #0b0a20);
+    border-color: #9c7d55;
+}
+#nav-tab a[aria-selected="true"] { background: linear-gradient(transparent, #8b75f32b); }
+#nav-language { border-color: #716497; }
+.scene {
+    background: radial-gradient(ellipse at 75% 46%, #34225a, var(--paper) 60%);
+}
+.scene::before {
+    background: linear-gradient(0deg, #08071d 0%, #0f092bd9 18%, transparent 57%),
+                linear-gradient(-90deg, #08061de6, #26165233 55%, transparent);
+}
+.landscape { object-position: 28% 22%; }
+.panel, .modal-content {
+    border: 1px solid transparent;
+    border-radius: 22px 4px;
+    background: var(--surface) padding-box, linear-gradient(137deg, #efcf83, #85683e 30%, #584886 58%, #e8ca85) border-box;
+    box-shadow: inset 0 0 0 5px #0e0a21, inset 0 0 0 6px #73639982, 0 20px 50px #030317a1;
+}
+.panel { padding-block: 61px 24px; }
+.panel::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: -56px;
+    width: min(94%, 360px);
+    height: 112px;
+    background: url("../images/eclipse.svg") center / contain no-repeat;
+    pointer-events: none;
+}
+.panel::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - 8px);
+    bottom: -9px;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--trim);
+    background: linear-gradient(135deg, #776fe2, #251953);
+    box-shadow: inset 0 0 0 3px #15102a, 0 0 12px #8980ff88;
+    transform: rotate(45deg);
+}
+h1 { font-weight: normal; text-shadow: 0 2px 6px #0b071f; }
+.flourish { margin: 11px auto 17px; }
+.flourish span { background: #d6bdff; box-shadow: 5px -5px 0 -2px var(--trim), -5px 5px 0 -2px var(--trim); }
+.wsr-form .form-control { box-shadow: inset 0 2px 8px #0301109c; }
+.wsr-form [type="submit"]:not(.wsr-vote) {
+    font-weight: 700;
+    border-color: #ffeaa9;
+    box-shadow: inset 0 0 0 3px #613a1c88, inset 0 0 0 4px #ffe2a9, 0 5px 18px #02011180;
+}
+.realm { text-align: center; }
+.wordmark {
+    position: relative;
+    font: 500 clamp(2rem, 5vw, 5.25rem)/1 Georgia, "Times New Roman", serif;
+    color: #ffedc8;
+    text-transform: uppercase;
+    letter-spacing: .125em;
+    text-indent: .125em;
+    text-shadow: 0 1px 5px #110a2c, 0 0 28px #9988ffac;
+    margin-bottom: 12px;
+}
+.wordmark::after {
+    content: "";
+    display: block;
+    height: 1px;
+    width: 94%;
+    margin: 15px auto 0;
+    background: linear-gradient(90deg, transparent, var(--trim), transparent);
+}
+.wordmark::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - 8px);
+    bottom: -8px;
+    width: 16px;
+    height: 17px;
+    background: #ffe5a7;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+.realm-meta { color: #e5e3ff; }
+.realm-address { color: #fff8df; }
+.art-controls button, .realm .copy { border-radius: 50%; border-color: #ab8f69; }
+.art-controls { gap: 12px; }
+@media (min-width: 761px) {
+    .stage { padding-block: 69px 36px; }
+    .panels { width: min(490px, 54%); }
+    .realm { flex: 1; padding-bottom: 12px; }
+    .landscape { right: auto; width: 91%; mask-image: linear-gradient(90deg, black 62%, transparent); }
+    .realm-meta { flex-direction: row; align-items: center; }
+}
+@media (max-width: 990px) and (min-width: 761px) {
+    .wordmark { font-size: 4.35vw; }
+    .realm-meta { gap: 0 12px; }
+    .realm-address { font-size: 1.15rem; }
+}
+@media (max-width: 760px) {
+    .stage { padding-bottom: 34px; }
+    .scene { background: var(--paper); }
+    .scene::before { background: linear-gradient(transparent 8%, #0b082295 32%, var(--paper) 85%); mask-image: none; }
+    .landscape, .scene::before { height: min(85vw, 380px); }
+    .landscape { object-position: 25% 14%; }
+    .realm { justify-items: center; min-height: clamp(280px, 72vw, 345px); padding-bottom: 51px; }
+    .wordmark { font-size: clamp(1.8rem, 8vw, 2.5rem); margin-bottom: 0; }
+    .wordmark::after { margin-top: 8px; }
+    .realm-meta { justify-content: center; }
+    .art-controls { left: auto; right: 0; gap: 1px; border-radius: 24px; background: #09051ecc; }
+    .art-controls button, .realm .copy { min-height: 44px; width: 44px; }
+    .panel { padding-block: 48px 18px; }
+    .panel::before { width: min(85%, 264px); }
+}

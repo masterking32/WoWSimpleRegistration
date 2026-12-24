@@ -32,10 +32,10 @@ if (!$rows) {
                     <?php elseif ($column === 'race' || $column === 'class'):
                         $icon = (int) $row[$column] . ($column === 'race' ? '-' . (int) $row['gender'] : '');
                         ?>
-                        <td><img src="<?= h($page->assets . '/images/' . $column . '/' . $icon . '.gif') ?>"
+                        <td><img src="<?= h($imageBase . '/images/' . $column . '/' . $icon . '.gif') ?>"
                                  alt="<?= h(lang($column) . ' ' . (int) $row[$column]) ?>"></td>
                     <?php elseif ($column === 'gold'): ?>
-                        <td><?= intdiv((int) $row['money'], 10000) ?> <img src="<?= h($page->assets) ?>/images/goldcoin.png" alt=""></td>
+                        <td><?= intdiv((int) $row['money'], 10000) ?> <img src="<?= h($imageBase) ?>/images/goldcoin.png" alt=""></td>
                     <?php else: ?>
                         <td><bdi><?= h(match ($column) {
                             'rank' => $rank + 1,

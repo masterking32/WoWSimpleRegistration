@@ -10,6 +10,7 @@ if (!defined('app_path')) {
     exit;
 }
 
+$imageBase = $skin['imageBase'] ?? $page->assets;
 $wallpapers = $page->wallpapers($skin['collection'] ?? null);
 $video = null;
 if (in_array(get_config('wallpaper'), ['', false], true)) {
@@ -93,6 +94,9 @@ require __DIR__ . '/header.php';
             <?php endforeach; ?>
         </div>
         <aside class="realm" aria-label="<?= h(lang('server_information')) ?>">
+            <?php if (isset($skin['wordmark'])): ?>
+                <div class="wordmark" dir="ltr" aria-hidden="true"><?= h($skin['wordmark']) ?></div>
+            <?php endif; ?>
             <?php if ($version || $page->showOnline): ?>
                 <div class="realm-meta">
                     <?php if ($page->showOnline): ?>

@@ -1,0 +1,174 @@
+/* Pandaria */
+:root {
+    color-scheme: light;
+    --paper: #faf4e2;
+    --text: #304736;
+    --ink: #143f36;
+    --muted: #605745;
+    --symbol: #6a654c;
+    --trim: #aa7b34;
+    --accent: #09624d;
+    --edge: #908162;
+    --line: #cbb993;
+    --tint: #e6e9d8;
+    --stripe: #81612d0c;
+    --field: #fffdf6;
+    --surface: linear-gradient(110deg, #fffdf3, #f8efd9);
+    --cta: linear-gradient(#1b7458, #09503d);
+    --focus: #00765e;
+    --shadow: #fffae8;
+    --invalid: #9c2c19;
+    --radius: 2px;
+    --align: center;
+    --binding: clamp(470px, 44%, 550px);
+    --space: clamp(30px, 5vh, 68px);
+}
+body {
+    background: #e3e7d4 url("../images/valley.svg") center / 100% 100% no-repeat;
+}
+.masthead {
+    background: linear-gradient(#fffdf1, #faf4e4);
+    border-bottom: 4px double var(--trim);
+    box-shadow: 0 2px 14px #2b3a271a;
+    margin-bottom: var(--space);
+}
+.brand img { filter: drop-shadow(0 1px 3px #44271640); }
+#nav-language { border-color: #ac9f81; }
+#nav-tab a[aria-selected="true"] { background: linear-gradient(transparent, #08775213); }
+.scene {
+    background: #143c33;
+    border: 1px solid #855b2f;
+    box-shadow: 0 0 0 3px #f4dea0, 0 0 0 4px #90642e, 0 14px 40px #1c3e3454;
+}
+.landscape { object-position: 70% 22%; }
+.scene::before {
+    background: linear-gradient(0deg, #04261efa, #0b312ad6 22%, transparent 58%);
+}
+.panels {
+    position: relative;
+    background: var(--surface);
+}
+.panels::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("../images/bamboo.svg") left top / 36% auto no-repeat;
+    opacity: .14;
+    pointer-events: none;
+}
+.panel { background: transparent; border: 0; box-shadow: none; }
+.modal-content { border-color: var(--trim); }
+.panel h1 { font-weight: normal; }
+.flourish { gap: 16px; }
+.flourish span {
+    width: 14px;
+    height: 14px;
+    border: 2px solid #a47733;
+    background: #0e7158;
+    box-shadow: inset 0 0 0 2px #fff2ca, 6px -6px 0 -3px #0e7158, -6px 6px 0 -3px #0e7158;
+}
+.wsr-form .form-control { box-shadow: inset 0 2px 4px #805a2412; }
+.wsr-form [type="submit"]:not(.wsr-vote) {
+    border-color: #12392e;
+    box-shadow: inset 0 0 0 3px #145a47, inset 0 0 0 4px #f5d490a6, 0 3px 6px #344c351c;
+}
+.realm {
+    --trim: #ffe1a3;
+    --focus: #fff1be;
+    --shadow: #11332b;
+    --tint: #0a473b;
+    text-align: center;
+    text-shadow: 0 2px 6px #071a15;
+}
+.wordmark {
+    position: relative;
+    font: 500 clamp(2rem, 4.3vw, 4rem)/1.1 Georgia, "Times New Roman", serif;
+    letter-spacing: .12em;
+    text-indent: .12em;
+    text-transform: uppercase;
+    color: #fff2c9;
+    margin-bottom: 8px;
+}
+.wordmark::after {
+    content: "";
+    display: block;
+    margin: 12px auto 0;
+    height: 5px;
+    width: 75%;
+    border-block: 1px solid var(--trim);
+    mask-image: linear-gradient(90deg, transparent, black 44%, black 56%, transparent);
+}
+.realm-address { font-size: clamp(1.2rem, 2vw, 1.65rem); }
+.art-controls button, .realm .copy {
+    background: #092d25c9;
+    border: 1px solid #f1d791b5;
+    width: 44px;
+    min-height: 44px;
+}
+.art-controls { gap: 10px; }
+.realm .copy-status:not(:empty) { background: #173a30; }
+dialog::backdrop { background: #0b211ecf; }
+footer {
+    color: #304534;
+    border-color: #97865b;
+    background: #faf5e4d9;
+    margin-top: var(--space);
+}
+
+@media (min-width: 761px) {
+    .scene { flex: none; width: min(1190px, 100% - var(--gutters) * 2); margin: auto; }
+    .landscape, .scene::before { left: var(--binding); width: calc(100% - var(--binding)); }
+    .stage { width: 100%; gap: 0; align-items: stretch; padding: 0; }
+    .panels {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        width: var(--binding);
+        min-height: 590px;
+        border-right: 1px solid var(--trim);
+        padding: 6px;
+        box-shadow: inset 0 0 0 6px #fcf3dc, inset 0 0 0 7px #c1954e, 6px 0 18px #41251135;
+    }
+    .panels::after {
+        content: "";
+        position: absolute;
+        top: -10px;
+        bottom: -10px;
+        right: -9px;
+        width: 15px;
+        border: 1px solid #603e20;
+        border-radius: 3px;
+        background: repeating-linear-gradient(#93612d 0 1px, #f2cf80 2px, #8b5a27 5px) center top / 100% 14px no-repeat,
+                    repeating-linear-gradient(#93612d 0 1px, #f2cf80 2px, #8b5a27 5px) center bottom / 100% 14px no-repeat,
+                    linear-gradient(90deg, #143323, #6b9474 32%, #115442 60%, #182f23);
+    }
+    .realm {
+        flex: 1;
+        align-self: stretch;
+        align-content: end;
+        padding: 32px 24px;
+    }
+    .realm-meta { flex-direction: row; align-items: center; }
+}
+@media (min-width: 761px) and (max-width: 990px) {
+    :root { --binding: 55%; }
+    .realm { padding-inline: 16px; }
+    .wordmark { font-size: 4vw; }
+    .realm-meta { gap: 0 12px; }
+    .realm-address { font-size: 1.1rem; }
+    .panel { padding-inline: 22px; }
+}
+@media (max-width: 760px) {
+    :root { --space: 21px; }
+    .scene { flex: none; width: min(520px, 100% - 2 * var(--gutters)); margin: auto; }
+    .stage { width: 100%; padding: 0; }
+    .realm { min-height: clamp(264px, 65vw, 326px); padding: 14px; justify-items: center; }
+    .realm-meta { justify-content: center; }
+    .wordmark { font-size: clamp(1.65rem, 7vw, 2.25rem); margin: 0; }
+    .wordmark::after { margin-top: 6px; }
+    .landscape, .scene::before { height: max(264px, min(65vw, 326px)); mask-image: none; }
+    .scene::before { background: linear-gradient(transparent 25%, #03251ed9 66%, #072e24); }
+    .art-controls { left: 10px; background: #0c3028d1; gap: 0; }
+    .art-controls button { border: 0; background: none; }
+    .panels { border-top: 4px double var(--trim); }
+}

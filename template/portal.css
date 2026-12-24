@@ -454,6 +454,13 @@ footer a:hover { text-decoration: underline; }
     .steps li { padding-inline-start: 36px; }
     .steps li::before { width: 26px; height: 26px; }
 }
+@media (max-height: 720px) {
+    dialog { max-height: calc(100dvh - 24px); }
+    .wsr-modal .modal-content { padding-block: 12px 16px; }
+    .wsr-modal .modal-header { padding-bottom: 6px; margin-bottom: 10px; }
+    .wsr-modal .wsr-field { margin-bottom: 9px; }
+    .wsr-modal .wsr-field label { margin-bottom: 4px; }
+}
 @media (prefers-reduced-motion: reduce) {
     a, button { transition: none; }
 }

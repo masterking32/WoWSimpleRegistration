@@ -24,6 +24,7 @@ function checkThemeArtwork(array $templates): void
     $config['discord_url'] = 'https://example.org/chat';
     $config['realmlist'] = 'realm.example.org';
     $config['patch_location'] = 'javascript:void(0)';
+    $collections = ['midnight' => 11, 'pandaria' => 4];
     foreach ($templates as $path) {
         $config['template'] = basename(dirname($path, 2));
         $page = new PortalPage();
@@ -45,6 +46,19 @@ function checkThemeArtwork(array $templates): void
         $art = $doc->querySelector('.landscape');
         $images = json_decode($art->getAttribute('data-images'), true, flags: JSON_THROW_ON_ERROR);
         check(count($images) > 1 && $art->getAttribute('src') === $images[0], "$theme initial wallpaper");
+        if (isset($collections[$theme])) {
+            check($doc->querySelector('.wordmark')?->textContent === ucfirst($theme), "$theme wordmark");
+            foreach ($images as $url) {
+                check(str_starts_with($url, $prefix . $collections[$theme] . '-'), "$theme default collection");
+            }
+            $config['wallpaper'] = '0';
+            ob_start();
+            require $path;
+            $custom = ob_get_clean();
+            check(str_contains($custom, $prefix . '0-1.jpg'), "$theme respects the Classic collection override");
+            check(!str_contains($custom, $prefix . $collections[$theme] . '-'), "$theme does not mix in its default collection");
+        }
+
         $assets = $doc->querySelectorAll('link[rel="stylesheet"], script[src], .brand img, video');
         foreach ($assets as $asset) {
             $images[] = $asset->getAttribute('href') ?? $asset->getAttribute('src') ?? $asset->getAttribute('data-src');

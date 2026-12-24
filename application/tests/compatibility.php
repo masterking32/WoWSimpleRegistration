@@ -188,7 +188,9 @@ user::post_handler();
 $config['page_title'] = 'Test <title> "sample"';
 require __DIR__ . '/views.php';
 $templates = glob(base_path . 'template/*/tpl/main.php');
-check(count($templates) >= 7, 'Missing themes');
+$bundled = ['light', 'advance', 'battleforazeroth', 'icecrown', 'kaelthas', 'legion', 'legion-advance', 'midnight', 'pandaria'];
+$available = array_map(static fn(string $path) => basename(dirname($path, 2)), $templates);
+check(!array_diff($bundled, $available), 'Missing bundled themes');
 foreach ($templates as $path) {
     $config['template'] = basename(dirname($path, 2));
     $page = new PortalPage();

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 240" fill="#27674c">
+  <defs>
+    <path id="leaf" d="M0 0Q12-7 32-2T76 1Q33 18 0 0"/>
+    <g id="cluster">
+      <use href="#leaf" transform="rotate(-16)"/>
+      <use href="#leaf" transform="rotate(19) scale(.83)"/>
+      <use href="#leaf" transform="rotate(49) scale(.7)"/>
+      <use href="#leaf" transform="rotate(-47) scale(.75)"/>
+    </g>
+  </defs>
+  <path d="m16 0 14 0-5 49-13-1Zm-5 51 15 1-8 71-14-2Zm-7 74 14 1-9 93-15-1ZM47 0h8l-3 26-8-1Zm-3 27 9 2-9 54-7-2Zm-8 57 8 2-21 104-6-2Z"/>
+  <path d="M17 56Q53 28 110 30T215 2M42 43q28 4 54 28m-72 34q19-16 44-16l59 8M9 123q38 3 47 36" fill="none" stroke="#27674c" stroke-width="2.5"/>
+  <use href="#cluster" transform="translate(147 25) rotate(23)"/>
+  <use href="#cluster" transform="translate(99 34) scale(.75) rotate(33)"/>
+  <use href="#cluster" transform="translate(90 67) rotate(30) scale(.78)"/>
+  <use href="#cluster" transform="translate(93 92) scale(.94) rotate(42)"/>
+  <use href="#cluster" transform="translate(36 131) rotate(58)"/>
+  <use href="#cluster" transform="translate(180 15) rotate(12)"/>
+</svg>

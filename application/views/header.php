@@ -34,7 +34,7 @@ if (!defined('app_path')) {
 <header class="masthead">
     <div class="page-width masthead-inner">
         <a class="brand" href="<?= h($page->baseUrl) ?>/index.php">
-            <img src="<?= h($page->assets) ?>/<?= h($skin['logo']) ?>" alt="<?= h(get_config('page_title')) ?>">
+            <img src="<?= h($imageBase) ?>/<?= h($skin['logo']) ?>" alt="<?= h(get_config('page_title')) ?>">
         </a>
         <nav id="nav-tab" role="tablist" aria-label="<?= h(lang('menu')) ?>">
             <?php foreach ($tabs as $tab => [$label, $symbol]): ?>

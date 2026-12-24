@@ -18,6 +18,13 @@ function checkPortal(string $html, PortalPage $page, bool $bnet): void
     $dir = $page->locale === 'persian' ? 'rtl' : 'ltr';
     check($doc->documentElement->getAttribute('dir') === $dir && $page->lang !== 'und', "$theme document language");
     check($doc->querySelector('#langchange option[selected]')?->getAttribute('value') === $page->locale, "$theme current language");
+    $playerIcons = $doc->querySelectorAll('.wsr-table img');
+    check(count($playerIcons) > 0, "$theme player icons");
+    foreach ($playerIcons as $image) {
+        $url = $image->getAttribute('src');
+        check(str_starts_with($url, $page->baseUrl . '/template/'), "$theme local player icon");
+        check(is_file(base_path . substr($url, strlen($page->baseUrl) + 1)), "$theme missing player icon $url");
+    }
     $ids = [];
     foreach ($doc->querySelectorAll('[id]') as $node) {
         $id = $node->getAttribute('id');
