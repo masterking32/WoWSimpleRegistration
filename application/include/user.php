@@ -170,7 +170,10 @@ class user
         if ($db->isTransactionActive() && $db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\AbstractMySQLPlatform) {
             $sql .= ' FOR UPDATE';
         }
-        return $db->fetchAssociative($sql, [$account['battlenet_account'], strtoupper($account['email'])]);
+        $linked = $db->fetchAssociative($sql, [$account['battlenet_account'], strtoupper($account['email'])]);
+        // Never overwrite credentials from a newer core with an older format.
+        $target = get_config('srp6_support') ? (int) get_config('srp6_version') : 0;
+        return (int) ($linked['srp_version'] ?? 0) <= $target ? $linked : false;
     }
 
     public static function passwordMatches(array $account, string $password): bool
@@ -190,10 +193,11 @@ class user
                 $expected = self::bnetCredentials($account['email'], $password);
                 return hash_equals($expected['sha_pass_hash'], strtoupper($bnet['sha_pass_hash'] ?? ''));
             }
-            if ((int) ($bnet['srp_version'] ?? 0) !== $version || !isset($bnet[$salt], $bnet[$verifier])) {
+            if (!isset($bnet['srp_version'], $bnet[$salt], $bnet[$verifier])) {
                 return false;
             }
-            return match ($version) {
+            // A server upgraded to v2 can still have v1 rows until the next password change.
+            return match ((int) $bnet['srp_version']) {
                 1 => verifySRP6BnetV1($account['email'], $password, $bnet[$salt], $bnet[$verifier]),
                 2 => verifySRP6BnetV2($account['email'], $password, $bnet[$salt], $bnet[$verifier]),
                 default => false,
@@ -223,7 +227,7 @@ class user
         }
         $fields = self::gameCredentials($account['username'], $password);
         if (!get_config('srp6_support')) {
-            $fields += ['sessionkey' => '', 'v' => '', 's' => ''];
+            $fields += array_intersect_key(['sessionkey' => '', 'v' => '', 's' => ''], $account);
         }
         $db->update('account', $fields, ['id' => $account['id']]);
         $db->delete('wsr_tokens', ['account_id' => $account['id']]);
@@ -269,143 +273,58 @@ class user
             return false;
         }
         $db = database::$auth;
-        $column = $bnet ? 'email' : 'username';
-        $sql = "SELECT * FROM account WHERE $column = ? ORDER BY id LIMIT 1";
+        // A shared or stale game email must never select another Battle.net account.
+        $sql = $bnet
+            ? 'SELECT a.*, b.email AS linked_email FROM battlenet_accounts b
+                JOIN account a ON a.battlenet_account = b.id
+                WHERE b.email = ? ORDER BY CASE WHEN a.battlenet_index = 1 THEN 0 ELSE 1 END, a.id LIMIT 1'
+            : 'SELECT * FROM account WHERE username = ? LIMIT 1';
         if ($lock && $db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\AbstractMySQLPlatform) {
             $sql .= ' FOR UPDATE';
         }
-        return $db->fetchAssociative($sql, [strtoupper($identifier)]);
+        $row = $db->fetchAssociative($sql, [strtoupper($identifier)]);
+        if ($row && $bnet) {
+            $row['email'] = $row['linked_email'];
+            unset($row['linked_email']);
+        }
+        return $row;
     }
 
-    public static function check_email_exists($email)
+    public static function check_email_exists(string $email): bool
     {
-        if (!empty($email)) {
-            $queryBuilder = database::$auth->createQueryBuilder();
-            $queryBuilder->select('id')
-                ->from('account')
-                ->where('email = :email')
-                ->setParameter('email', strtoupper($email));
-
-            $statement = $queryBuilder->executeQuery();
-            $datas = $statement->fetchAllAssociative();
-
-            if (empty($datas[0])) {
-                return true;
-            }
-        }
-        return false;
+        return $email !== '' && !database::$auth->fetchOne('SELECT 1 FROM account WHERE email = ? LIMIT 1', [strtoupper($email)]);
     }
 
-    public static function get_user_by_email($email)
+    public static function get_user_by_email(string $email): array|false
     {
-        if (!empty($email)) {
-            $queryBuilder = database::$auth->createQueryBuilder();
-            $queryBuilder->select('*')
-                ->from('account')
-                ->where('email = :email')
-                ->setParameter('email', strtoupper($email));
-
-            $statement = $queryBuilder->executeQuery();
-            $datas = $statement->fetchAllAssociative();
-
-            if (!empty($datas[0]['username'])) {
-                return $datas[0];
-            }
+        if (get_config('battlenet_support')) {
+            return self::findAccount($email, true);
         }
-        return false;
+        return database::$auth->fetchAssociative('SELECT * FROM account WHERE email = ? ORDER BY id LIMIT 1', [strtoupper($email)]);
     }
 
-    public static function get_bnetaccount_by_email($email)
+    public static function get_bnetaccount_by_email(string $email): array|false
     {
-        if (!empty($email)) {
-            $queryBuilder = database::$auth->createQueryBuilder();
-            $queryBuilder->select('*')
-                ->from('battlenet_accounts')
-                ->where('email = :email')
-                ->setParameter('email', strtoupper($email));
-
-            $statement = $queryBuilder->executeQuery();
-            $datas = $statement->fetchAllAssociative();
-
-            if (!empty($datas[0]['email'])) {
-                return $datas[0];
-            }
-        }
-        return false;
+        return database::$auth->fetchAssociative('SELECT * FROM battlenet_accounts WHERE email = ? LIMIT 1', [strtoupper($email)]);
     }
 
-    public static function get_user_by_username($username)
+    public static function get_user_by_username(string $username): array|false
     {
-        if (!empty($username)) {
-            $queryBuilder = database::$auth->createQueryBuilder();
-            $queryBuilder->select('*')
-                ->from('account')
-                ->where('username = :username')
-                ->setParameter('username', strtoupper($username));
-
-            $statement = $queryBuilder->executeQuery();
-            $datas = $statement->fetchAllAssociative();
-            if (!empty($datas[0]['username'])) {
-                return $datas[0];
-            }
-        }
-        return false;
+        return database::$auth->fetchAssociative('SELECT * FROM account WHERE username = ? LIMIT 1', [strtoupper($username)]);
     }
 
-    /**
-     * @param $username
-     * @return bool
-     */
-    public static function check_username_exists($username)
+    public static function check_username_exists(string $username): bool
     {
-        if (!empty($username)) {
-            $queryBuilder = database::$auth->createQueryBuilder();
-            $queryBuilder->select('id')
-                ->from('account')
-                ->where('username = :username')
-                ->setParameter('username', strtoupper($username));
-
-            $statement = $queryBuilder->executeQuery();
-            $datas = $statement->fetchAllAssociative();
-
-            if (empty($datas[0])) {
-                return true;
-            }
-        }
-        return false;
+        return $username !== '' && !database::$auth->fetchOne('SELECT 1 FROM account WHERE username = ? LIMIT 1', [strtoupper($username)]);
     }
 
-    public static function get_online_players($realmID)
+    public static function get_online_players(int $realmID): array|false
     {
-        $queryBuilder = database::$chars[$realmID]->createQueryBuilder();
-        $queryBuilder->select('name, race, class, gender, level')
-            ->from('characters')
-            ->where('online = :online')
-            ->orderBy('level', 'DESC')
-            ->setMaxResults(49)
-            ->setParameter('online', 1);
-
-        $statement = $queryBuilder->executeQuery();
-        $datas = $statement->fetchAllAssociative();
-
-        if (!empty($datas[0]['name'])) {
-            return $datas;
-        }
-        return false;
+        return status::online($realmID);
     }
 
-    public static function get_online_players_count($realmID)
+    public static function get_online_players_count(int $realmID): int
     {
-        $queryBuilder = database::$chars[$realmID]->createQueryBuilder();
-        $queryBuilder->select('COUNT(*)')
-            ->from('characters')
-            ->where('online = :online')
-            ->setParameter('online', 1);
-        $statement = $queryBuilder->executeQuery();
-        $datas = $statement->fetchOne();
-        if (!empty($datas)) {
-            return $datas;
-        }
-        return 0;
+        return status::onlineCount($realmID);
     }
 }

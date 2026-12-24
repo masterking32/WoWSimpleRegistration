@@ -5,151 +5,110 @@
  * @link    https://masterking32.com
  **/
 
+use Doctrine\DBAL\Exception\ConnectionException;
+use Doctrine\DBAL\Exception\InvalidFieldNameException;
+use Doctrine\DBAL\Exception\TableNotFoundException;
+
 class status
 {
-    public static function get_character_by_guid($realmID, $guid)
+    // Character databases vary across expansions. Keep optional realm failures local.
+    private static function rows(int $realmID, string $sql, array $params = [], array $required = []): array|false
     {
-        if (!empty($guid)) {
-            $queryBuilder = database::$chars[$realmID]->createQueryBuilder();
-            $queryBuilder->select("name, race, class, gender, level")
-                ->from("characters")
-                ->where("guid = :guid")
-                ->setParameter("guid", $guid);
-
-            $statement = $queryBuilder->executeQuery();
-            $datas = $statement->fetchAllAssociative();
-
-            if (!empty($datas[0]["level"])) {
-                return $datas[0];
+        $db = database::$chars[$realmID] ?? null;
+        if (!$db) {
+            return false;
+        }
+        try {
+            static $schemas;
+            $schemas ??= new WeakMap();
+            $columns = $schemas[$db] ??= database::columns($db, 'characters');
+            if (!$columns || array_diff($required, $columns)) {
+                return false;
             }
+            $active = "c.name <> ''";
+            if (in_array('deletedate', $columns, true)) {
+                $active .= ' AND (c.deleteDate IS NULL OR c.deleteDate = 0)';
+            }
+            $sql = str_replace('{active}', $active, $sql);
+            return $db->fetchAllAssociative($sql, $params) ?: false;
+        } catch (TableNotFoundException | InvalidFieldNameException) {
+            return false;
+        } catch (ConnectionException) {
+            error_log("Character database unavailable for realm $realmID");
+            unset(database::$chars[$realmID]);
+            return false;
         }
-        return false;
     }
 
-    public static function get_top_achievements($realmID)
+    public static function get_character_by_guid(int $realmID, int $guid): array|false
     {
-        $queryBuilder = database::$chars[$realmID]->createQueryBuilder();
-        $queryBuilder->select("guid, COUNT(*) as total")
-            ->from("character_achievement")
-            ->groupBy("guid")
-            ->orderBy("total", "DESC")
-            ->setMaxResults(10);
-
-        $statement = $queryBuilder->executeQuery();
-        $datas = $statement->fetchAllAssociative();
-
-        if (!empty($datas[0]["guid"])) {
-            return $datas;
-        }
-        return false;
+        return self::rows($realmID,
+            'SELECT name, race, class, gender, level FROM characters c WHERE c.guid = ? AND {active}', [$guid]
+        )[0] ?? false;
     }
 
-    public static function get_top_arenateams($realmID)
+    public static function online(int $realmID): array|false
     {
-        $queryBuilder = database::$chars[$realmID]->createQueryBuilder();
-        $queryBuilder->select("arenaTeamId, name, captainGuid, rating")
-            ->from("arena_team")
-            ->orderBy("rating", "DESC")
-            ->setMaxResults(10);
-
-        $statement = $queryBuilder->executeQuery();
-        $datas = $statement->fetchAllAssociative();
-
-        if (!empty($datas[0]["arenaTeamId"])) {
-            return $datas;
-        }
-        return false;
+        return self::rows($realmID, 'SELECT name, race, class, gender, level FROM characters c
+            WHERE online = 1 AND {active} ORDER BY level DESC, guid LIMIT 49');
     }
 
-    public static function get_top_killers($realmID)
+    public static function onlineCount(int $realmID): int
     {
-        $queryBuilder = database::$chars[$realmID]->createQueryBuilder();
-        $queryBuilder->select("name, race, class, gender, level, totalKills")
-            ->from("characters")
-            ->orderBy("totalKills", "DESC")
-            ->setMaxResults(10);
-        $statement = $queryBuilder->executeQuery();
-        $datas = $statement->fetchAllAssociative();
-
-        if (!empty($datas[0]["totalKills"])) {
-            return $datas;
-        }
-        return false;
+        $rows = self::rows($realmID, 'SELECT COUNT(*) AS total FROM characters c WHERE online = 1 AND {active}');
+        return (int) ($rows[0]['total'] ?? 0);
     }
 
-    public static function get_top_arenapoints($realmID)
+    public static function get_top_achievements(int $realmID): array|false
     {
-        $queryBuilder = database::$chars[$realmID]->createQueryBuilder();
-        $queryBuilder->select("name, race, class, gender, level, arenaPoints")
-            ->from("characters")
-            ->orderBy("arenaPoints", "DESC")
-            ->setMaxResults(10);
-        $statement = $queryBuilder->executeQuery();
-        $datas = $statement->fetchAllAssociative();
-
-        if (!empty($datas[0]["arenaPoints"])) {
-            return $datas;
-        }
-        return false;
+        return self::rows($realmID, 'SELECT c.guid, COUNT(*) AS total
+            FROM character_achievement a JOIN characters c ON c.guid = a.guid
+            WHERE {active} GROUP BY c.guid ORDER BY total DESC, c.guid LIMIT 10');
     }
 
-    public static function get_top_honorpoints($realmID)
+    public static function get_top_arenateams(int $realmID): array|false
     {
-        $queryBuilder = database::$chars[$realmID]->createQueryBuilder();
+        $cmangos = get_config('server_core') == 5;
+        $rating = $cmangos ? 's.rating' : 't.rating';
+        $stats = $cmangos ? 'JOIN arena_team_stats s ON s.arenaTeamId = t.arenaTeamId' : '';
+        return self::rows($realmID, "SELECT t.arenaTeamId AS arenaTeamId, t.name, t.captainGuid AS captainGuid,
+                $rating AS rating, c.name AS captainName
+            FROM arena_team t $stats LEFT JOIN characters c ON c.guid = t.captainGuid AND {active}
+            ORDER BY $rating DESC, t.arenaTeamId LIMIT 10");
+    }
 
+    private static function top(int $realmID, string $fields, string $order, array $required = []): array|false
+    {
+        return self::rows($realmID, "SELECT name, race, class, gender, level, $fields
+            FROM characters c WHERE {active} ORDER BY $order, guid LIMIT 10", [], $required);
+    }
+
+    public static function get_top_killers(int $realmID): array|false
+    {
+        return self::top($realmID, 'totalKills AS totalKills', 'totalKills DESC', ['totalkills']);
+    }
+
+    public static function get_top_arenapoints(int $realmID): array|false
+    {
+        return self::top($realmID, 'arenaPoints AS arenaPoints', 'arenaPoints DESC', ['arenapoints']);
+    }
+
+    public static function get_top_honorpoints(int $realmID): array|false
+    {
         if (get_config('expansion') >= 6) {
-            $queryBuilder->select("name, race, class, gender, level, honorLevel, honor")
-                ->from("characters")
-                ->orderBy("honorLevel", "DESC")
-                ->addOrderBy("honor", "DESC")
-                ->setMaxResults(10);
-        } else {
-            $queryBuilder->select("name, race, class, gender, level, totalHonorPoints")
-                ->from("characters")
-                ->orderBy("totalHonorPoints", "DESC")
-                ->setMaxResults(10);
+            return self::top($realmID, 'honorLevel AS honorLevel, honor', 'honorLevel DESC, honor DESC', ['honorlevel', 'honor'])
+                ?: self::top($realmID, '0 AS honorLevel, totalHonorPoints AS honor', 'totalHonorPoints DESC', ['totalhonorpoints']);
         }
-
-        $statement = $queryBuilder->executeQuery();
-        $datas = $statement->fetchAllAssociative();
-
-        if (!empty($datas[0]["level"])) {
-            return $datas;
-        }
-        return false;
+        return self::top($realmID, 'totalHonorPoints AS totalHonorPoints', 'totalHonorPoints DESC', ['totalhonorpoints']);
     }
 
-    public static function get_top_playtime($realmID)
+    public static function get_top_playtime(int $realmID): array|false
     {
-        $queryBuilder = database::$chars[$realmID]->createQueryBuilder();
-        $queryBuilder->select("name, race, class, gender, level, totaltime")
-            ->from("characters")
-            ->orderBy("totaltime", "DESC")
-            ->setMaxResults(10);
-
-        $statement = $queryBuilder->executeQuery();
-        $datas = $statement->fetchAllAssociative();
-
-        if (!empty($datas[0]["totaltime"])) {
-            return $datas;
-        }
-        return false;
+        return self::top($realmID, 'totaltime', 'totaltime DESC');
     }
 
-    public static function get_top_gold($realmID)
+    public static function get_top_gold(int $realmID): array|false
     {
-        $queryBuilder = database::$chars[$realmID]->createQueryBuilder();
-        $queryBuilder->select("name, race, level, totaltime, money")
-            ->from("characters")
-            ->orderBy("money", "DESC")
-            ->setMaxResults(10);
-
-        $statement = $queryBuilder->executeQuery();
-        $datas = $statement->fetchAllAssociative();
-
-        if (!empty($datas[0]["money"])) {
-            return $datas;
-        }
-        return false;
+        return self::top($realmID, 'totaltime, money', 'money DESC');
     }
 }

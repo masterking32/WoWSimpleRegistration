@@ -70,6 +70,7 @@ $language['old_password'] = 'Gammalt Lösenord';
 $language['online_players'] = 'Onlinespelare';
 $language['online_players_msg1'] = 'Begränsat för att endast visa 49 spelare - Onlinespelare:';
 $language['online_players_msg2'] = 'Det finns inga spelare online just nu.';
+$language['no_rankings'] = 'Ingen rankning tillgänglig.';
 $language['name'] = 'Namn';
 $language['race'] = 'Ras';
 $language['class'] = 'Klass';

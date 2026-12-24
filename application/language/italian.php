@@ -70,6 +70,7 @@ $language['old_password'] = 'Vecchia Password';
 $language['online_players'] = 'Giocatori Online';
 $language['online_players_msg1'] = 'Limitato a mostrare 49 giocatori - Giocatori online:';
 $language['online_players_msg2'] = 'Nessun giocatore online';
+$language['no_rankings'] = 'Nessuna classifica disponibile.';
 $language['name'] = 'Name';
 $language['race'] = 'Race';
 $language['class'] = 'Class';

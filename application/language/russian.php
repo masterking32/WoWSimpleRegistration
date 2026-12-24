@@ -70,6 +70,7 @@ $language['old_password'] = 'Старый пароль';
 $language['online_players'] = 'Игроки в сети';
 $language['online_players_msg1'] = 'Ограничено отображением 49 игроков - Игроки в сети:';
 $language['online_players_msg2'] = 'Сейчас нет игроков в сети';
+$language['no_rankings'] = 'Рейтинг пока недоступен.';
 $language['name'] = 'Имя';
 $language['race'] = 'Раса';
 $language['class'] = 'Класс';

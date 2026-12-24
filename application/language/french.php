@@ -70,6 +70,7 @@ $language['old_password'] = 'Ancien mot de passe';
 $language['online_players'] = 'Joueurs en ligne';
 $language['online_players_msg1'] = 'Joueurs en ligne (Limité à 49):';
 $language['online_players_msg2'] = 'Aucun joueur n\'est actuellement en ligne';
+$language['no_rankings'] = 'Aucun classement disponible.';
 $language['name'] = 'Nom';
 $language['race'] = 'Race';
 $language['class'] = 'Classe';

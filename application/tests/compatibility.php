@@ -33,6 +33,7 @@ require app_path . 'include/database.php';
 require app_path . 'include/user.php';
 require app_path . 'include/status.php';
 require app_path . 'include/vote.php';
+require app_path . 'include/Schema.php';
 require app_path . 'language/english.php';
 
 $config['debug_mode'] = false;
@@ -53,8 +54,10 @@ $db = DriverManager::getConnection($port ? [
 ] : ['driver' => 'pdo_sqlite', 'memory' => true]);
 database::$auth = $db;
 database::$chars = [1 => $db];
-foreach (explode(';', trim(file_get_contents(app_path . 'security.sql'), "; \r\n")) as $ddl) {
-    $db->executeStatement(str_replace('CREATE TABLE IF NOT EXISTS', 'CREATE TEMPORARY TABLE', $ddl));
+foreach (['security.sql', 'votes.sql'] as $file) {
+    foreach (explode(';', trim(file_get_contents(app_path . $file), "; \r\n")) as $ddl) {
+        $db->executeStatement(str_replace('CREATE TABLE IF NOT EXISTS', 'CREATE TEMPORARY TABLE', $ddl));
+    }
 }
 Security::prepare();
 
@@ -148,6 +151,21 @@ $db->executeStatement("CREATE TEMPORARY TABLE arena_team (arenaTeamId INT, name 
 $db->executeStatement("INSERT INTO arena_team VALUES (1, 'Rangers', 1, 1850)");
 check((int) user::get_online_players_count(1) === 1, 'Online player count');
 check(status::get_top_playtime(1)[0]['name'] === 'Hero', 'Playtime leaderboard');
+$db->executeStatement("INSERT INTO arena_team VALUES (2, 'Orphans', 99, 0)");
+
+// Exercise a second, independent realm without arena tables or point columns.
+if (!$port) {
+    $second = database::$chars[2] = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+    $second->executeStatement('CREATE TABLE characters (
+        guid INTEGER PRIMARY KEY, name TEXT, race INT, class INT, gender INT, level INT, totaltime INT,
+        money INT, totalKills INT, honorLevel INT, honor INT, online INT, deleteDate INT
+    )');
+    $second->executeStatement("INSERT INTO characters VALUES
+        (1, 'SecondRealm', 1, 1, 1, 1, 0, 0, 0, 20, 1, 1, NULL),
+        (2, 'DeletedHero', 1, 1, 1, 99, 99, 99999, 30, 99, 10, 1, 123)");
+    $config['realmlists'][2] = ['realmid' => 2, 'realmname' => 'Other Realm'];
+    $config['expansion'] = 7;
+}
 
 $english = array_keys($language);
 foreach (array_keys($config['supported_langs']) as $locale) {
@@ -178,10 +196,17 @@ foreach ($templates as $path) {
     foreach ($forms[1] as $body) {
         check(substr_count($body, csrf_field()) === 1, "$path missing CSRF field");
     }
+    check(substr_count($html, 'id="nav-contact-tab"') <= 1, "$path distinct modal and tab controls");
+    check(str_contains($html, 'Orphans') && str_contains($html, 'Rangers'), "$path includes teams without captains");
+    if (!$port) {
+        check(str_contains($html, 'SecondRealm') && !str_contains($html, 'DeletedHero'), "$path filters deleted characters");
+        check(str_contains($html, lang('no_rankings')), "$path empty leaderboard");
+    }
     foreach (['name="email"', 'Hero', 'Load Time:', '</html>', $config['battlenet_support'] ? 'cf-turnstile' : 'data:image/'] as $expected) {
         check(str_contains($html, $expected), "$path missing $expected");
     }
 }
 
 require __DIR__ . '/security.php';
-echo 'PHP ', PHP_VERSION, ' / ', $port ? 'MySQL' : 'SQLite', ' / ', $locale, ' / ', count($templates), " themes and security checks passed\n";
+require __DIR__ . '/core.php';
+echo 'PHP ', PHP_VERSION, ' / ', $port ? 'MySQL' : 'SQLite', ' / ', $locale, ' / ', count($templates), " themes, security and core checks passed\n";

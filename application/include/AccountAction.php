@@ -32,7 +32,7 @@ final class AccountAction
         }
 
         // A change of credentials, email, linked account or backend invalidates pending links.
-        $parts = [$account['username'], $account['email'], $linked['id'] ?? null, (bool) get_config('soap_for_register')];
+        $parts = [$account['username'], $account['email'], $linked['id'] ?? null, $linked['srp_version'] ?? null, (bool) get_config('soap_for_register')];
         foreach (['sha_pass_hash', get_core_config('salt_field'), get_core_config('verifier_field')] as $field) {
             $parts[] = $account[$field] ?? null;
             $parts[] = $linked[$field] ?? null;
@@ -113,12 +113,18 @@ final class AccountAction
     private static function account(array $flow, bool $lock = false): array|false
     {
         $db = database::$auth;
-        $sql = 'SELECT a.*, t.binding AS action_binding FROM wsr_tokens t JOIN account a ON a.id = t.account_id
-                WHERE t.digest = ? AND t.purpose = ? AND t.expires_at > ?';
+        $bnet = get_config('battlenet_support');
+        $sql = 'SELECT a.*, t.binding AS action_binding' . ($bnet ? ', b.email AS linked_email' : '')
+            . ' FROM wsr_tokens t JOIN account a ON a.id = t.account_id'
+            . ($bnet ? ' JOIN battlenet_accounts b ON b.id = a.battlenet_account' : '')
+            . ' WHERE t.digest = ? AND t.purpose = ? AND t.expires_at > ?';
         if ($lock && $db->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
             $sql .= ' FOR UPDATE';
         }
         $account = $db->fetchAssociative($sql, [$flow['digest'], $flow['purpose'], time()]);
+        if ($account && $bnet) {
+            $account['email'] = $account['linked_email'];
+        }
         $binding = $account ? self::binding($account, $flow['purpose']) : null;
         return $binding !== null && hash_equals($account['action_binding'], $binding) ? $account : false;
     }

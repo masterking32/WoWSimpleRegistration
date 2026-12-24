@@ -98,19 +98,21 @@ $config['smtp_mail'] = 'no-reply@example.com'; // The email address emails are s
 // Vote System Configuration - Enable or disable the voting system for server promotion.
 $config['vote_system'] = true; // Set to true to enable the vote system.
 $config['vote_sites'] = array(
-    // Define vote sites and their corresponding images.
-    // array(
-    //     'image' => 'http://www.top100arena.com/hit.asp?id=93137&c=WoW&t=2',
-    //     'site_url' => 'http://www.top100arena.com/in.asp?id=93137'
-    // ),
-    // array(
+    // Without a provider, links redirect without granting points. Enable one entry per listing.
+    // TopG postback URL: https://your-site.example/vote.php
+    // [
+    //     'provider' => 'topg',
     //     'image' => 'https://topg.org/topg.gif',
-    //     'site_url' => 'https://topg.org/wow-private-servers/in-479394'
-    // ),
-    // array(
-    //     'image' => 'http://www.xtremeTop100.com/votenew.jpg',
-    //     'site_url' => 'http://www.xtremetop100.com/in.php?site=1132364316'
-    // )
+    //     'site_url' => 'https://topg.org/wow-private-servers/in-479394',
+    // ],
+    // Top100Arena callback URL: https://your-site.example/vote.php?key=YOUR_RANDOM_KEY&id=
+    // Use a unique random key of at least 32 characters per listing.
+    // [
+    //     'provider' => 'top100arena',
+    //     'image' => 'https://your-site.example/vote.png',
+    //     'site_url' => 'https://www.top100arena.com/listing/93137/vote',
+    //     'callback_key' => '',
+    // ],
 );
 
 // Captcha Configuration - Choose the type of captcha to use for security purposes.

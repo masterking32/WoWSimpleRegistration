@@ -70,6 +70,7 @@ $language['old_password'] = '舊密碼';
 $language['online_players'] = '線上玩家';
 $language['online_players_msg1'] = '最多顯示49個線上玩家 - 當前線上玩家:';
 $language['online_players_msg2'] = '當前無線上玩家';
+$language['no_rankings'] = '目前沒有排名。';
 $language['name'] = '角色';
 $language['race'] = '種族';
 $language['class'] = '職業';

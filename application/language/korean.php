@@ -70,6 +70,7 @@ $language['old_password'] = '이전 비밀번호';
 $language['online_players'] = '온라인 플레이어';
 $language['online_players_msg1'] = '최대 49명만 표시 - 현재 온라인 플레이어';
 $language['online_players_msg2'] = '현재 게임중인 플레이어가 없습니다.';
+$language['no_rankings'] = '표시할 순위가 없습니다.';
 $language['name'] = '이름';
 $language['race'] = '종족';
 $language['class'] = '클래스';

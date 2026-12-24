@@ -70,6 +70,7 @@ $language['old_password'] = 'رمز عبور قدیمی';
 $language['online_players'] = 'بازیکنان آنلاین';
 $language['online_players_msg1'] = 'فقط 49 بازیکن نمایش داده میشود، بازیکنان آنلاین:';
 $language['online_players_msg2'] = 'در حال حاضر بازیکنی آنلاین نیست.';
+$language['no_rankings'] = 'هنوز رتبه‌ای ثبت نشده است.';
 $language['name'] = 'نام';
 $language['race'] = 'نژاد';
 $language['class'] = 'کلاس';

@@ -173,7 +173,7 @@ require_once 'header.php'; ?>
                                             </div>
                                         </div>
                                     <?php }
-                                    if (get_config('vote_system')) { ?>
+                                    if (vote::sites()) { ?>
                                         <div class="text-center" style="margin-top: 5px;">
                                             <button type="button" class="btn btn-danger" data-toggle="modal"
                                                     data-target="#vote-modal">
@@ -209,11 +209,11 @@ require_once 'header.php'; ?>
                                                             <?php } ?>
                                                             <div class="text-center" style="margin-top: 10px;">
                                                                 <?php
-                                                                $vote_sites = get_config('vote_sites');
+                                                                $vote_sites = vote::sites();
                                                                 if (!empty($vote_sites)) {
                                                                     foreach ($vote_sites as $siteID => $vote_site) {
                                                                         $tmp_id = $siteID + 1;
-                                                                        echo '<button type="submit" name="siteid" value="' . $tmp_id . '" style="border:none; background-color: transparent;"><img src="' . h(web_url($vote_site['image'])) . '"></button>';
+                                                                        echo '<button type="submit" name="siteid" value="' . $tmp_id . '" style="border:none; background-color: transparent;"><img alt="' . h(lang('vote')) . '" src="' . h($vote_site['image']) . '"></button>';
                                                                     }
                                                                 }
                                                                 ?>
@@ -360,7 +360,7 @@ require_once 'header.php'; ?>
                                     foreach ($online_chars as $one_char) {
                                         echo '<tr><th scope="row">' . h($one_char['name']) . '</th><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/race/' . h($one_char["race"]) . '-' . h($one_char["gender"]) . '.gif\'></td><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/class/' . h($one_char["class"]) . '.gif\'></td><td>' . h($one_char['level']) . '</td></tr>';
                                     }
-                                    echo '</table>';
+                                    echo '</tbody></table>';
                                 }
                                 echo "<hr style='border-color: #00FF00;'>";
                             }
@@ -378,7 +378,7 @@ require_once 'header.php'; ?>
                                             <div class=\"modal-header\"><h4 class=\"modal-title\">" . lang('top_players') . " - " . lang('play_time') . "</h4><button type=\"button\" class=\"close\" data-dismiss=\"modal\">&times;</button></div><div class=\"modal-body\">";
 
                                 if (!is_array($data2show)) {
-                                    echo "<span style='color: #00FF00;'>" . lang('online_players_msg2') . "</span>";
+                                    echo "<span style='color: #00FF00;'>" . lang('no_rankings') . "</span>";
                                 } else {
                                     echo '<table class="table table-striped"><thead><tr><th scope="col">' . lang('rank') . '</th><th scope="col">' . lang('name') . '</th><th scope="col">' . lang('race') . '</th> <th scope="col">' . lang('class') . '</th><th scope="col">' . lang('level') . '</th><th scope="col">' . lang('play_time') . '</th></tr></thead><tbody>';
                                     $m = 1;
@@ -386,9 +386,9 @@ require_once 'header.php'; ?>
                                         if (empty($one_char['name'])) {
                                             continue;
                                         }
-                                        echo '<tr><td>' . $m++ . '<th scope="row">' . h($one_char['name']) . '</th><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/race/' . h($one_char["race"]) . '-' . h($one_char["gender"]) . '.gif\'></td><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/class/' . h($one_char["class"]) . '.gif\'></td><td>' . h($one_char['level']) . '</td><td>' . h(get_human_time_from_sec($one_char['totaltime'])) . '</td></tr>';
+                                        echo '<tr><td>' . $m++ . '</td><th scope="row">' . h($one_char['name']) . '</th><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/race/' . h($one_char["race"]) . '-' . h($one_char["gender"]) . '.gif\'></td><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/class/' . h($one_char["class"]) . '.gif\'></td><td>' . h($one_char['level']) . '</td><td>' . h(get_human_time_from_sec($one_char['totaltime'])) . '</td></tr>';
                                     }
-                                    echo '</table>';
+                                    echo '</tbody></table>';
                                 }
                                 echo "</div><div class=\"modal-footer\"><button type=\"button\" class=\"btn btn-danger\" data-dismiss=\"modal\">Close</button></div></div></div></div>";
                                 $i++;
@@ -397,7 +397,7 @@ require_once 'header.php'; ?>
                                 echo "<button type=\"button\" class=\"btn btn-info\" data-toggle=\"modal\"  data-aos=\"fade-up\" data-aos-delay=\"100\"data-target=\"#modal-id$i\">" . lang('killers') . "</button><div class=\"modal\" id=\"modal-id$i\"><div class=\"modal-dialog modal-lg\"><div class=\"modal-content\">
                                             <div class=\"modal-header\"><h4 class=\"modal-title\">" . lang('top_players') . " - " . lang('killers') . "</h4><button type=\"button\" class=\"close\" data-dismiss=\"modal\">&times;</button></div><div class=\"modal-body\">";
                                 if (!is_array($data2show)) {
-                                    echo "<span style='color: #00FF00;'>" . lang('online_players_msg2') . "</span>";
+                                    echo "<span style='color: #00FF00;'>" . lang('no_rankings') . "</span>";
                                 } else {
                                     echo '<table class="table table-striped"><thead><tr><th scope="col">' . lang('rank') . '</th><th scope="col">' . lang('name') . '</th><th scope="col">' . lang('race') . '</th> <th scope="col">' . lang('class') . '</th><th scope="col">' . lang('level') . '</th><th scope="col">' . lang('kills') . '</th></tr></thead><tbody>';
                                     $m = 1;
@@ -405,9 +405,9 @@ require_once 'header.php'; ?>
                                         if (empty($one_char['name'])) {
                                             continue;
                                         }
-                                        echo '<tr><td>' . $m++ . '<th scope="row">' . h($one_char['name']) . '</th><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/race/' . h($one_char["race"]) . '-' . h($one_char["gender"]) . '.gif\'></td><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/class/' . h($one_char["class"]) . '.gif\'></td><td>' . h($one_char['level']) . '</td><td>' . h($one_char['totalKills']) . '</td></tr>';
+                                        echo '<tr><td>' . $m++ . '</td><th scope="row">' . h($one_char['name']) . '</th><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/race/' . h($one_char["race"]) . '-' . h($one_char["gender"]) . '.gif\'></td><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/class/' . h($one_char["class"]) . '.gif\'></td><td>' . h($one_char['level']) . '</td><td>' . h($one_char['totalKills']) . '</td></tr>';
                                     }
-                                    echo '</table>';
+                                    echo '</tbody></table>';
                                 }
                                 echo "</div><div class=\"modal-footer\"><button type=\"button\" class=\"btn btn-danger\" data-dismiss=\"modal\">" . lang('close') . "</button></div></div></div></div>";
                                 $i++;
@@ -416,9 +416,9 @@ require_once 'header.php'; ?>
                                 echo "<button type=\"button\" class=\"btn btn-info\" data-toggle=\"modal\"  data-aos=\"fade-up\" data-aos-delay=\"100\"data-target=\"#modal-id$i\">" . lang('honor_points') . "</button><div class=\"modal\" id=\"modal-id$i\"><div class=\"modal-dialog modal-lg\"><div class=\"modal-content\">
                                             <div class=\"modal-header\"><h4 class=\"modal-title\">" . lang('top_players') . " - " . lang('honor_points') . "</h4><button type=\"button\" class=\"close\" data-dismiss=\"modal\">&times;</button></div><div class=\"modal-body\">";
                                 if (!is_array($data2show)) {
-                                    echo "<span style='color: #00FF00;'>" . lang('online_players_msg2') . "</span>";
+                                    echo "<span style='color: #00FF00;'>" . lang('no_rankings') . "</span>";
                                 } else {
-                                    echo '<table class="table table-striped"><thead><tr><th scope="col">' . lang('rank') . '</th><th scope="col">' . lang('name') . '</th><th scope="col">' . lang('race') . '</th> <th scope="col">' . lang('class') . '</th><th scope="col">' . lang('rank') . '</th>';
+                                    echo '<table class="table table-striped"><thead><tr><th scope="col">' . lang('rank') . '</th><th scope="col">' . lang('name') . '</th><th scope="col">' . lang('race') . '</th> <th scope="col">' . lang('class') . '</th><th scope="col">' . lang('level') . '</th>';
 
                                     if (get_config('expansion') >= 6) {
                                         echo '<th scope="col">' . lang('honor_level') . '</th>';
@@ -430,7 +430,7 @@ require_once 'header.php'; ?>
                                         if (empty($one_char['name'])) {
                                             continue;
                                         }
-                                        echo '<tr><td>' . $m++ . '<th scope="row">' . h($one_char['name']) . '</th><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/race/' . h($one_char["race"]) . '-' . h($one_char["gender"]) . '.gif\'></td><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/class/' . h($one_char["class"]) . '.gif\'></td><td>' . h($one_char['level']) . '</td>';
+                                        echo '<tr><td>' . $m++ . '</td><th scope="row">' . h($one_char['name']) . '</th><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/race/' . h($one_char["race"]) . '-' . h($one_char["gender"]) . '.gif\'></td><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/class/' . h($one_char["class"]) . '.gif\'></td><td>' . h($one_char['level']) . '</td>';
 
                                         if (get_config('expansion') >= 6) {
                                             echo '<td>' . h($one_char['honorLevel']) . '</td>';
@@ -441,20 +441,16 @@ require_once 'header.php'; ?>
 
                                         echo '</tr>';
                                     }
-                                    echo '</table>';
+                                    echo '</tbody></table>';
                                 }
                                 echo "</div><div class=\"modal-footer\"><button type=\"button\" class=\"btn btn-danger\" data-dismiss=\"modal\">" . lang('close') . "</button></div></div></div></div>";
                                 $i++;
 
-                                try {
-                                    $data2show = status::get_top_arenapoints($onerealm['realmid']);
-                                } catch (Exception $e) {
-                                    $data2show = false;
-                                }
+                                $data2show = status::get_top_arenapoints($onerealm['realmid']);
                                 echo "<button type=\"button\" class=\"btn btn-info\" data-toggle=\"modal\"  data-aos=\"fade-up\" data-aos-delay=\"100\"data-target=\"#modal-id$i\">" . lang('arena_points') . "</button><div class=\"modal\" id=\"modal-id$i\"><div class=\"modal-dialog modal-lg\"><div class=\"modal-content\">
                                             <div class=\"modal-header\"><h4 class=\"modal-title\">" . lang('top_players') . " - " . lang('arena_points') . ":</h4><button type=\"button\" class=\"close\" data-dismiss=\"modal\">&times;</button></div><div class=\"modal-body\">";
                                 if (!is_array($data2show)) {
-                                    echo "<span style='color: #00FF00;'>" . lang('online_players_msg2') . "</span>";
+                                    echo "<span style='color: #00FF00;'>" . lang('no_rankings') . "</span>";
                                 } else {
                                     echo '<table class="table table-striped"><thead><tr><th scope="col">' . lang('rank') . '</th><th scope="col">' . lang('name') . '</th><th scope="col">' . lang('race') . '</th> <th scope="col">' . lang('class') . '</th><th scope="col">' . lang('level') . '</th><th scope="col">' . lang('arena_points') . '</th></tr></thead><tbody>';
                                     $m = 1;
@@ -462,39 +458,25 @@ require_once 'header.php'; ?>
                                         if (empty($one_char['name'])) {
                                             continue;
                                         }
-                                        echo '<tr><td>' . $m++ . '<th scope="row">' . h($one_char['name']) . '</th><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/race/' . h($one_char["race"]) . '-' . h($one_char["gender"]) . '.gif\'></td><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/class/' . h($one_char["class"]) . '.gif\'></td><td>' . h($one_char['level']) . '</td><td>' . (isset($one_char['arenaPoints']) ? h($one_char['arenaPoints']) : '0') . '</td></tr>';
+                                        echo '<tr><td>' . $m++ . '</td><th scope="row">' . h($one_char['name']) . '</th><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/race/' . h($one_char["race"]) . '-' . h($one_char["gender"]) . '.gif\'></td><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/class/' . h($one_char["class"]) . '.gif\'></td><td>' . h($one_char['level']) . '</td><td>' . (isset($one_char['arenaPoints']) ? h($one_char['arenaPoints']) : '0') . '</td></tr>';
                                     }
-                                    echo '</table>';
+                                    echo '</tbody></table>';
                                 }
                                 echo "</div><div class=\"modal-footer\"><button type=\"button\" class=\"btn btn-danger\" data-dismiss=\"modal\">" . lang('close') . "</button></div></div></div></div>";
                                 $i++;
 
-                                try {
-                                    $data2show = status::get_top_arenateams($onerealm['realmid']);
-                                } catch (Exception $e) {
-                                    $data2show = false;
-                                }
+                                $data2show = status::get_top_arenateams($onerealm['realmid']);
                                 echo "<button type=\"button\" class=\"btn btn-info\" data-toggle=\"modal\"  data-aos=\"fade-up\" data-aos-delay=\"100\"data-target=\"#modal-id$i\">" . lang('arena_teams') . "</button><div class=\"modal\" id=\"modal-id$i\"><div class=\"modal-dialog modal-lg\"><div class=\"modal-content\">
                                             <div class=\"modal-header\"><h4 class=\"modal-title\">" . lang('top_players') . " - " . lang('arena_teams') . "</h4><button type=\"button\" class=\"close\" data-dismiss=\"modal\">&times;</button></div><div class=\"modal-body\">";
                                 if (!is_array($data2show)) {
-                                    echo "<span style='color: #00FF00;'>" . lang('online_players_msg2') . "</span>";
+                                    echo "<span style='color: #00FF00;'>" . lang('no_rankings') . "</span>";
                                 } else {
                                     echo '<table class="table table-striped"><thead><tr><th scope="col">' . lang('rank') . '</th><th scope="col">' . lang('name') . '</th><th scope="col">' . lang('rating') . '</th><th scope="col">' . lang('captain_name') . '</th></tr></thead><tbody>';
                                     $m = 1;
                                     foreach ($data2show as $one_char) {
-                                        try {
-                                            $character_data = status::get_character_by_guid($onerealm['realmid'], $one_char['captainGuid']);
-                                        } catch (Exception $e) {
-                                            $character_data = array();
-                                        }
-
-                                        if (empty($character_data['name'])) {
-                                            continue;
-                                        }
-
-                                        echo '<tr><td>' . $m++ . '<th scope="row">' . h($one_char['name']) . '</th><td>' . h($one_char['rating']) . '</td><td>' . (!empty($character_data["name"]) ? h($character_data['name']) : '-') . '</td></tr>';
+                                        echo '<tr><td>' . $m++ . '</td><th scope="row">' . h($one_char['name']) . '</th><td>' . h($one_char['rating']) . '</td><td>' . h($one_char['captainName'] ?? '-') . '</td></tr>';
                                     }
-                                    echo '</table>';
+                                    echo '</tbody></table>';
                                 }
                                 echo "</div><div class=\"modal-footer\"><button type=\"button\" class=\"btn btn-danger\" data-dismiss=\"modal\">" . lang('close') . "</button></div></div></div></div>";
                                 $i++;
