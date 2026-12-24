@@ -11,10 +11,8 @@ if (!defined('app_path')) {
 }
 $form = $page->forms[$action];
 $register = $action === 'register';
-$custom = $register && $page->theme === 'battleforazeroth';
-$button = $register ? (str_ends_with($page->theme, 'advance') ? 'btn-success' : 'btn-danger') : 'btn-primary';
 ?>
-<form class="wsr-form<?= $custom ? ' form-class' : '' ?>" id="wsr-<?= h($action) ?>"
+<form class="wsr-form" id="wsr-<?= h($action) ?>"
       action="<?= h($page->baseUrl) ?>/index.php" method="post" aria-label="<?= h(lang($form['label'])) ?>">
     <?= csrf_field() ?>
     <?php if ($action === $page->feedbackForm && $page->error !== ''): ?>
@@ -68,10 +66,10 @@ $button = $register ? (str_ends_with($page->theme, 'advance') ? 'btn-success' : 
             <?php endforeach; ?>
         </div>
     <?php else: ?>
-        <?= GetCaptchaHTML(!$custom, 'wsr-' . $action . '-captcha') ?>
+        <?= GetCaptchaHTML(true, 'wsr-' . $action . '-captcha') ?>
         <input type="hidden" name="submit" value="<?= h($action) ?>">
         <div class="wsr-actions">
-            <button type="submit" class="<?= $custom ? 'site-btn' : 'btn ' . $button ?>">
+            <button type="submit" class="btn">
                 <?php elang($action === 'etfa' ? 'two_factor_authentication_enable' : $form['label']); ?>
             </button>
         </div>

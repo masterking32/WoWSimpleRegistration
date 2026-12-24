@@ -28,6 +28,7 @@ $language['copied'] = '복사됨';
 $language['copy_error'] = '텍스트를 선택하여 직접 복사하세요.';
 $language['previous_wallpaper'] = '이전 배경';
 $language['next_wallpaper'] = '다음 배경';
+$language['animated_background'] = '움직이는 배경';
 $language['show_password'] = '비밀번호 표시';
 $language['hide_password'] = '비밀번호 숨기기';
 $language['about'] = '서버에 관하여';

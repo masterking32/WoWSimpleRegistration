@@ -29,6 +29,7 @@ $language['copied'] = 'Copiado';
 $language['copy_error'] = 'Selecione e copie o texto manualmente.';
 $language['previous_wallpaper'] = 'Fundo anterior';
 $language['next_wallpaper'] = 'Próximo fundo';
+$language['animated_background'] = 'Fundo animado';
 $language['show_password'] = 'Mostrar senha';
 $language['hide_password'] = 'Ocultar senha';
 $language['about'] = 'Sobre';

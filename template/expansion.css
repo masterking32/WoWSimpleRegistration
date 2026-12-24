@@ -1,0 +1,69 @@
+/* Artwork, controls and surfaces shared by the six expansion themes. */
+:root {
+    color-scheme: dark;
+    --ink: #fffaf0;
+    --text: #e3e7ed;
+    --muted: #c1ccda;
+    --symbol: var(--muted);
+    --field: #060c14da;
+    --accent: var(--trim);
+    --focus: var(--accent);
+    --link-hover: var(--ink);
+    --invalid: #ff887b;
+    --line: color-mix(in srgb, var(--trim) 32%, var(--paper));
+    --edge: color-mix(in srgb, var(--trim) 57%, var(--paper));
+    --tint: color-mix(in srgb, var(--trim) 14%, var(--paper));
+    --stripe: #ffffff09;
+    --shadow: var(--paper);
+    --radius: 3px;
+    --fade: linear-gradient(0deg, var(--paper), #030911c9 155px, transparent 345px);
+}
+.masthead {
+    background: var(--paper);
+    border-bottom: 1px solid var(--edge);
+    box-shadow: 0 4px 18px #0005;
+}
+.brand img { filter: drop-shadow(0 3px 4px #0006); }
+#nav-tab a[aria-selected="true"] { background: linear-gradient(transparent, var(--tint)); }
+#nav-language { border-color: var(--line); }
+.scene::before {
+    background: var(--fade), linear-gradient(90deg, var(--paper), transparent 58%);
+}
+.panel, .modal-content {
+    border: 1px solid var(--edge);
+    background: var(--surface);
+    box-shadow: 0 20px 60px #0007;
+}
+.wsr-form [type="submit"]:not(.wsr-vote) {
+    background: var(--cta);
+    color: var(--button-ink, #fff);
+    border: 1px solid var(--trim);
+    box-shadow: inset 0 0 0 2px #0004, inset 0 0 0 3px #ffffff38, 0 3px 10px #0003;
+}
+.wsr-form [type="submit"]:not(.wsr-vote):hover { filter: brightness(1.13); }
+.realm-meta .icon { color: var(--trim); }
+.realm-address { font-size: clamp(1.25rem, 2.2vw, 2rem); }
+.realm .copy, .art-controls button { background: #0609129c; border-color: var(--edge); color: var(--trim); }
+.art-controls button:hover, .realm .copy:hover { background: var(--tint); color: white; }
+.art-controls { gap: 6px; }
+.motion { margin-inline-end: 6px; }
+.motion[aria-pressed="false"] .icon:last-child,
+.motion[aria-pressed="true"] .icon:first-child { display: none; }
+dialog::backdrop { background: #02080fde; }
+footer { border-top: 1px solid var(--line); color: var(--muted); }
+
+@media (min-width: 761px) {
+    /* Keep a character on the same side of the scene for both reading directions. */
+    .stage { flex-direction: var(--layout, row); }
+    [dir="rtl"] .stage { flex-direction: var(--layout-rtl, row-reverse); }
+    .realm { justify-items: var(--align, right); }
+    .realm-meta { justify-content: var(--align, right); }
+    .art-controls { margin-top: 14px; }
+}
+@media (max-width: 760px) {
+    .scene::before { background: linear-gradient(0deg, var(--paper) 11%, #030710c7 46%, transparent 83%); }
+    .art-controls { background: #030811b8; gap: 2px; }
+    .art-controls button { background: transparent; }
+    .realm-address { font-size: 1.15rem; }
+    .realm { min-height: clamp(202px, 52vw, 266px); }
+}

@@ -76,7 +76,7 @@ function checkOptionalViews(array $templates): void
                 check(!str_contains($html, $hidden), "$path should hide $hidden");
             }
             check(str_contains($html, 'id="wsr-language"') === $enabled, "$path language form independent of vote");
-            check(str_contains($html, 'data-target="#lang-modal"') === ($enabled && !$page->inlineLanguage), "$path language button");
+            check(str_contains($html, 'data-target="#lang-modal"') === $enabled, "$path language button");
             check(substr_count($html, h($_POST['email'])) === 1 && str_contains($html, h($error_error)), "$path escaped feedback");
             check(!str_contains($html, 'private-'), "$path does not echo password or CAPTCHA");
         }

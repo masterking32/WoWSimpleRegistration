@@ -28,6 +28,7 @@ $language['copied'] = 'Kopierat';
 $language['copy_error'] = 'Markera och kopiera texten manuellt.';
 $language['previous_wallpaper'] = 'Föregående bakgrund';
 $language['next_wallpaper'] = 'Nästa bakgrund';
+$language['animated_background'] = 'Animerad bakgrund';
 $language['show_password'] = 'Visa lösenord';
 $language['hide_password'] = 'Dölj lösenord';
 $language['about'] = 'Om oss';

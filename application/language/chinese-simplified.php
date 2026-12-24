@@ -28,6 +28,7 @@ $language['copied'] = '已复制';
 $language['copy_error'] = '请选择文本并手动复制。';
 $language['previous_wallpaper'] = '上一张背景';
 $language['next_wallpaper'] = '下一张背景';
+$language['animated_background'] = '动态背景';
 $language['show_password'] = '显示密码';
 $language['hide_password'] = '隐藏密码';
 $language['about'] = '关于';

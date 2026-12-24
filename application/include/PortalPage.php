@@ -20,7 +20,6 @@ final readonly class PortalPage
     public string $lang;
     public string $direction;
     public array $languages;
-    public bool $inlineLanguage;
     public bool $showOnline;
     public bool $showRankings;
     public array $realms;
@@ -41,7 +40,6 @@ final readonly class PortalPage
         $this->lang = self::LANGUAGES[$this->locale] ?? 'und';
         $this->direction = $this->lang === 'fa' ? 'rtl' : 'ltr';
         $this->languages = get_config('supported_langs') ?: [];
-        $this->inlineLanguage = in_array($this->theme, ['icecrown', 'kaelthas', 'legion'], true);
         $this->showOnline = !get_config('disable_online_players');
         $this->showRankings = !get_config('disable_top_players');
         $this->realms = $this->loadRealms();
@@ -136,12 +134,12 @@ final readonly class PortalPage
     }
 
     /** Local artwork is independent of the game core and its supported expansions. */
-    public function wallpapers(): array
+    public function wallpapers(?int $defaultSet = null): array
     {
         $folder = 'template/wallpapers/';
         $collection = get_config('wallpaper');
         if ($collection === false || $collection === '') {
-            $collection = get_config('expansion');
+            $collection = $defaultSet ?? get_config('expansion');
         }
         $files = [];
         foreach (glob(base_path . $folder . '*-*.*') ?: [] as $path) {
@@ -165,7 +163,7 @@ final readonly class PortalPage
                 yield $action => $form;
             }
         }
-        if ($this->languages && !$this->inlineLanguage) {
+        if ($this->languages) {
             yield 'language' => ['id' => 'lang-modal', 'label' => 'change_lang_head'];
         }
         foreach ($this->realms as $realm) {

@@ -214,6 +214,7 @@ foreach ($templates as $path) {
 
 checkOptionalViews($templates);
 require __DIR__ . '/light.php';
+require __DIR__ . '/themes.php';
 require __DIR__ . '/security.php';
 require __DIR__ . '/core.php';
 echo 'PHP ', PHP_VERSION, ' / ', $port ? 'MySQL' : 'SQLite', ' / ', $locale, ' / ', count($templates), " themes, security and core checks passed\n";
