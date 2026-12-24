@@ -1,7 +1,7 @@
 <?php
 /**
  * @author Amin Mahmoudi (MasterkinG)
- * @copyright    Copyright (c) 2019 - 2024, MasterkinG32. (https://masterking32.com)
+ * @copyright    Copyright (c) 2019 - 2027, MasterkinG32. (https://masterking32.com)
  * @link    https://masterking32.com
  **/
 
@@ -101,7 +101,7 @@ $language['use_valid_email'] = 'Используйте допустимые си
 $language['use_valid_username'] = 'Используйте допустимые символы для имени пользователя.';
 $language['old_password_not_valid'] = 'Старый пароль неверен.';
 $language['passwords_not_equal'] = 'Пароли не совпадают.';
-$language['passwords_length'] = 'Пароль слишком длинный.';
+$language['passwords_length'] = 'Введите не менее 8 символов и не более %d байт.';
 $language['username_length'] = 'Имя пользователя слишком длинное.';
 $language['username_or_email_exists'] = 'Такое имя пользователя или email уже существует.';
 $language['email_exists'] = 'Этот email-адрес уже существует.';
@@ -122,3 +122,8 @@ $language['turnstile_not_valid'] = 'Проверка Cloudflare Turnstile не �
 $language['captcha_required'] = 'Проверка не пройдена.';
 
 $language['language_btn'] = 'Язык';
+$language['request_received'] = 'Если учётная запись подходит, на вашу почту придёт ссылка.';
+$language['link_instructions'] = 'Откройте ссылку в течение 15 минут. Если вы не запрашивали её, проигнорируйте письмо.';
+$language['invalid_link'] = 'Ссылка недействительна или устарела. Запросите новую.';
+$language['otp_instructions'] = 'Отсканируйте QR-код в приложении для аутентификации и введите шестизначный код.';
+$language['factor_enabled'] = 'Двухфакторная аутентификация включена.';

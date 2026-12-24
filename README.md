@@ -56,7 +56,7 @@ Use PHP 8.4.1 or later with these extensions:
 
 7. Edit the newly renamed `config.php` file, inserting your server details. Note that if using the "Image Captcha" feature, PHP's GD2 module must be enabled.
 
-8. Once the configuration is complete, your registration page should be operational.
+8. Use HTTPS for `baseurl` outside localhost. The first form submission creates `wsr_limits` and `wsr_tokens` in the auth database. If `CREATE` is restricted, import `application/security.sql` once.
 
 ## 🔧 PHP 7 Version Download
 

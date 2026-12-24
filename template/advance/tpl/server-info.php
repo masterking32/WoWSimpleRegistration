@@ -10,13 +10,13 @@
         <div class="container">
             <div class="section-title" data-aos="fade-up">
                 <h2><?php elang('about_server'); ?></h2>
-                <p><?php elang('game_version'); ?>: <b><span style="color: #007a0c"><?php echo get_config('game_version'); ?></span></b>
+                <p><?php elang('game_version'); ?>: <b><span style="color: #007a0c"><?php echo h(get_config('game_version')); ?></span></b>
                 </p>
             </div>
             <div class="row">
                 <div class="col-lg-6" data-aos="fade-right">
                     <div class="image">
-                        <img src="<?php echo $antiXss->xss_clean(get_config("baseurl")); ?>/template/<?php echo $antiXss->xss_clean(get_config("template")); ?>/assets/img/jaina.png"
+                        <img src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/assets/img/jaina.png"
                              class="img-fluid" alt="">
                     </div>
                 </div>

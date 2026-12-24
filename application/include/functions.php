@@ -1,7 +1,7 @@
 <?php
 /**
  * @author Amin Mahmoudi (MasterkinG)
- * @copyright    Copyright (c) 2019 - 2024, MasterkinG32. (https://masterking32.com)
+ * @copyright    Copyright (c) 2019 - 2027, MasterkinG32. (https://masterking32.com)
  * @link    https://masterking32.com
  **/
 
@@ -11,24 +11,24 @@ use PHPMailer\PHPMailer\Exception as MailException;
 use PHPMailer\PHPMailer\PHPMailer;
 use PragmaRX\Google2FA\Google2FA;
 
-$error_msg = "";
+$error_error = "";
 $success_msg = "";
 
-function getIP()
+function getIP(): string
 {
-    if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
-        // IP passed from Cloudflare
-        $ip = $_SERVER['HTTP_CF_CONNECTING_IP'];
-    } elseif (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-        //ip from share internet
-        $ip = $_SERVER['HTTP_CLIENT_IP'];
-    } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-        //ip pass from proxy
-        $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
-    } else {
-        $ip = $_SERVER['REMOTE_ADDR'];
+    $remote = $_SERVER['REMOTE_ADDR'] ?? '';
+    if (!filter_var($remote, FILTER_VALIDATE_IP)) {
+        return '0.0.0.0';
     }
-    return $ip;
+    // Only accept the address appended by an explicitly trusted proxy.
+    if (in_array($remote, (array) get_config('trusted_proxies'), true)) {
+        $chain = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '');
+        $address = trim(end($chain));
+        if (filter_var($address, FILTER_VALIDATE_IP)) {
+            return inet_ntop(inet_pton($address));
+        }
+    }
+    return inet_ntop(inet_pton($remote));
 }
 
 function get_config($name)
@@ -57,7 +57,7 @@ function error_msg($input = false)
 {
     global $error_error;
     if (!empty($error_error)) {
-        echo "<p class=\"alert alert-danger\">$error_error</p>";
+        echo '<p class="alert alert-danger">' . h($error_error) . '</p>';
     } elseif (!empty($input)) {
         $error_error = $input;
     }
@@ -67,7 +67,7 @@ function success_msg($input = false)
 {
     global $success_msg;
     if (!empty($success_msg)) {
-        echo "<p class=\"alert alert-success\">$success_msg</p>";
+        echo '<p class="alert alert-success">' . h($success_msg) . '</p>';
     } elseif (!empty($input)) {
         $success_msg = $input;
     }
@@ -147,195 +147,164 @@ function create_2fa_enrollment(string $account): array
     return [$secret, $png];
 }
 
-function send_phpmailer($email, $subject, $message, ?string $qrCode = null): bool
+function local_service(string $host): bool
 {
+    return in_array(strtolower($host), ['localhost', '127.0.0.1', '::1'], true);
+}
+
+function send_phpmailer(string $email, string $subject, string $message): bool
+{
+    $host = (string) get_config('smtp_host');
+    $secure = strtolower((string) get_config('smtp_secure'));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)
+        || (!local_service($host) && !in_array($secure, ['ssl', 'tls'], true))) {
+        return false;
+    }
     try {
         $mail = new PHPMailer(true);
-        if (get_config('debug_mode')) {
-            $mail->SMTPDebug = 2;
-        }
         $mail->isSMTP();
-        $mail->Host = get_config('smtp_host');
-        $mail->SMTPAuth = get_config('smtp_auth');
+        $mail->Timeout = 10;
+        $mail->Host = $host;
+        $mail->SMTPAuth = (bool) get_config('smtp_auth');
         $mail->Username = get_config('smtp_user');
         $mail->Password = get_config('smtp_pass');
-        $mail->SMTPSecure = get_config('smtp_secure');
-        $mail->Port = get_config('smtp_port');
-
-        //Recipients
-        $mail->setFrom(get_config('smtp_mail'));
-        $mail->addAddress($email);     // Add a recipient
-        $mail->addReplyTo(get_config('smtp_mail'));
-
-        // Content
+        $mail->SMTPSecure = $secure;
+        $mail->Port = (int) get_config('smtp_port');
         $mail->CharSet = 'UTF-8';
+        $mail->setFrom(get_config('smtp_mail'));
+        $mail->addAddress($email);
         $mail->isHTML(true);
         $mail->Subject = $subject;
         $mail->Body = $message;
-
-        if ($qrCode !== null) {
-            $mail->addStringEmbeddedImage($qrCode, 'account-2fa', 'authenticator.png', 'base64', 'image/png');
-        }
-
         return $mail->send();
-    } catch (MailException $e) {
-        if (get_config('debug_mode')) {
-            error_log($e->getMessage());
+    } catch (MailException) {
+        error_log('Account notification delivery failed.');
+        return false;
+    }
+}
+
+function soap_command(string $setting, array $values): bool
+{
+    $template = get_config($setting);
+    if (!$template || strpbrk($template, "\r\n") !== false) {
+        return false;
+    }
+    $required = match ($setting) {
+        'soap_ca_command', 'soap_cp_command' => '{PASSWORD}',
+        'soap_2e_command' => '{SECRET}',
+        'soap_asa_command' => '{EXPANSION}',
+        default => null,
+    };
+    if (!$required || !isset($values['{USERNAME}'], $values[$required])
+        || !str_contains($template, '{USERNAME}') || !str_contains($template, $required)) {
+        return false;
+    }
+    foreach ($values as $value) {
+        if (!preg_match('/\A[^\s\x00-\x1f\x7f"\'\\\\;|]+\z/u', (string) $value)) {
+            return false;
         }
+    }
+    $host = (string) get_config('soap_host');
+    $scheme = get_config('soap_scheme') ?: (local_service($host) ? 'http' : 'https');
+    if (!in_array($scheme, ['http', 'https'], true) || ($scheme === 'http' && !local_service($host))) {
         return false;
     }
-}
-
-function generateRandomString($length = 10)
-{
-    $characters = '0123456789abcdefghijklmnopqrstuvwxyz';
-    $charactersLength = strlen($characters);
-    $randomString = '';
-    for ($i = 0; $i < $length; $i++) {
-        $randomString .= $characters[rand(0, $charactersLength - 1)];
-    }
-    return $randomString;
-}
-
-
-function RemoteCommandWithSOAP($COMMAND)
-{
-    if (empty($COMMAND)) {
+    if (!filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) && !filter_var($host, FILTER_VALIDATE_IP)) {
         return false;
     }
-
+    if (str_contains($host, ':')) {
+        $host = '[' . $host . ']';
+    }
     try {
-        $conn = new SoapClient(NULL, array(
-            'location' => 'http://' . get_config('soap_host') . ':' . get_config('soap_port') . '/',
+        $conn = new SoapClient(null, [
+            'location' => $scheme . '://' . $host . ':' . (int) get_config('soap_port') . '/',
             'uri' => get_config('soap_uri'),
             'style' => in_array(get_config('soap_style'), [SOAP_DOCUMENT, 'SOAP_DOCUMENT'], true) ? SOAP_DOCUMENT : SOAP_RPC,
             'login' => get_config('soap_username'),
-            'password' => get_config('soap_password')
-        ));
-        $conn->executeCommand(new SoapParam($COMMAND, 'command'));
-        unset($conn);
-        return true;
+            'password' => get_config('soap_password'),
+            'connection_timeout' => 5,
+            'stream_context' => stream_context_create(['http' => ['timeout' => 10, 'max_redirects' => 0]]),
+        ]);
+        return $conn->executeCommand(new SoapParam(strtr($template, $values), 'command')) !== false;
     } catch (SoapFault) {
+        error_log('Account service request failed.');
         return false;
     }
 }
 
-function validate_hcaptcha()
+function captcha_validation(): bool
 {
-    if (empty($_POST['h-captcha-response'])) {
-        return false;
-    }
-
-    try {
-        $data = array(
-            'secret' => get_config('captcha_secret'),
-            'response' => $_POST['h-captcha-response']
-        );
-        $verify = curl_init();
-        curl_setopt($verify, CURLOPT_URL, "https://hcaptcha.com/siteverify");
-        curl_setopt($verify, CURLOPT_POST, true);
-        curl_setopt($verify, CURLOPT_POSTFIELDS, http_build_query($data));
-        curl_setopt($verify, CURLOPT_RETURNTRANSFER, true);
-        $response = curl_exec($verify);
-        $responseData = json_decode($response);
-        if (!empty($responseData->success)) {
-            return true;
-        }
-    } catch (Exception $e) {
-    }
-
-    return false;
-}
-
-function validate_recaptcha()
-{
-    if (empty($_POST['g-recaptcha-response'])) {
-        return false;
-    }
-
-    try {
-        $verify = curl_init();
-        curl_setopt($verify, CURLOPT_URL, "https://www.google.com/recaptcha/api/siteverify?secret=" . get_config('captcha_secret') . "&response=" . $_POST['g-recaptcha-response']);
-        curl_setopt($verify, CURLOPT_RETURNTRANSFER, true);
-        $response = curl_exec($verify);
-        $responseData = json_decode($response, true);
-        if (!empty($responseData["success"])) {
-            return true;
-        }
-    } catch (Exception $e) {
-    }
-
-    return false;
-}
-
-function validate_cloudflare_turnstile()
-{
-    if (empty($_POST['cf-turnstile-response'])) {
-        return false;
-    }
-
-    try {
-        $data = array(
-            'secret' => get_config('captcha_secret'),
-            'response' => $_POST['cf-turnstile-response'],
-            'remoteip' => getIP()
-        );
-        $verify = curl_init();
-        curl_setopt($verify, CURLOPT_URL, "https://challenges.cloudflare.com/turnstile/v0/siteverify");
-        curl_setopt($verify, CURLOPT_POST, true);
-        curl_setopt($verify, CURLOPT_POSTFIELDS, http_build_query($data));
-        curl_setopt($verify, CURLOPT_RETURNTRANSFER, true);
-        $response = curl_exec($verify);
-        $responseData = json_decode($response, true);
-        if (isset($responseData["success"]) && $responseData["success"] == true) {
-            return true;
-        }
-    } catch (Exception $e) {
-    }
-
-    return false;
-}
-
-function captcha_validation()
-{
-    if (empty(get_config('captcha_type')) && !empty($_POST['captcha']) && !empty($_SESSION['captcha'])) {
-        if (strtolower($_SESSION['captcha']) != strtolower($_POST['captcha'])) {
-            error_msg(lang('captcha_not_valid'));
-            return false;
-        }
+    $type = filter_var(get_config('captcha_type'), FILTER_VALIDATE_INT);
+    if ($type === 0) {
+        $expected = $_SESSION['captcha'] ?? '';
         unset($_SESSION['captcha']);
-    } else if (!empty(get_config('captcha_type')) && get_config('captcha_type') > 3) {
+        $answer = $_POST['captcha'] ?? '';
+        if ($expected !== '' && is_string($answer) && hash_equals(strtolower($expected), strtolower($answer))) {
+            return true;
+        }
+        error_msg(lang($answer === '' ? 'captcha_required' : 'captcha_not_valid'));
+        return false;
+    }
+    if ($type > 3) {
         return true;
-    } elseif (!empty(get_config('captcha_type')) && get_config('captcha_type') == 1 && !empty($_POST['h-captcha-response'])) {
-        if (!validate_hcaptcha()) {
-            error_msg(lang('hcaptcha_not_valid'));
-            return false;
-        }
-    } elseif (!empty(get_config('captcha_type')) && get_config('captcha_type') == 2 && !empty($_POST['g-recaptcha-response'])) {
-        if (!validate_recaptcha()) {
-            error_msg(lang('recaptcha_not_valid'));
-            return false;
-        }
-    } elseif (!empty(get_config('captcha_type')) && get_config('captcha_type') == 3 && !empty($_POST['cf-turnstile-response'])) {
-        if (!validate_cloudflare_turnstile()) {
-            error_msg(lang('turnstile_not_valid'));
-            return false;
-        }
-    } else {
+    }
+
+    $providers = [
+        1 => ['h-captcha-response', 'https://api.hcaptcha.com/siteverify', 'hcaptcha_not_valid'],
+        2 => ['g-recaptcha-response', 'https://www.google.com/recaptcha/api/siteverify', 'recaptcha_not_valid'],
+        3 => ['cf-turnstile-response', 'https://challenges.cloudflare.com/turnstile/v0/siteverify', 'turnstile_not_valid'],
+    ];
+    if (!isset($providers[$type]) || !get_config('captcha_secret') || !get_config('captcha_key')) {
         error_msg(lang('captcha_required'));
         return false;
     }
+    [$field, $url, $error] = $providers[$type];
+    $answer = $_POST[$field] ?? '';
+    if (!is_string($answer) || $answer === '') {
+        error_msg(lang('captcha_required'));
+        return false;
+    }
+    $params = ['secret' => get_config('captcha_secret'), 'response' => $answer, 'remoteip' => getIP()];
+    if ($type === 1) {
+        $params['sitekey'] = get_config('captcha_key');
+    }
+    $client = curl_init($url);
+    curl_setopt_array($client, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => http_build_query($params),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 3,
+        CURLOPT_TIMEOUT => 8,
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+    ]);
+    $response = curl_exec($client);
+    if (is_string($response) && curl_getinfo($client, CURLINFO_RESPONSE_CODE) === 200 && captcha_response_valid($type, $response)) {
+        return true;
+    }
+    error_msg(lang($error));
+    return false;
+}
 
-    return true;
+function captcha_response_valid(int $type, string $response): bool
+{
+    $data = json_decode($response, true);
+    if (($data['success'] ?? false) !== true) {
+        return false;
+    }
+    // hCaptcha checks the requested sitekey. Its hostname is informational.
+    return $type === 1 || (in_array($type, [2, 3], true) && is_string($data['hostname'] ?? null)
+        && strcasecmp(parse_url(get_config('baseurl'), PHP_URL_HOST), $data['hostname']) === 0);
 }
 
 function getCaptchaJS()
 {
     if (!empty(get_config('captcha_type'))) {
         if (get_config('captcha_type') == 1) {
-            return '<script src="https://hcaptcha.com/1/api.js?hl=' . get_config('captcha_language') . '" async defer></script><style>.h-captcha { display: inline-block;}</style>';
+            return '<script src="https://hcaptcha.com/1/api.js?hl=' . rawurlencode(get_config('captcha_language')) . '" async defer></script><style>.h-captcha { display: inline-block;}</style>';
         } else if (get_config('captcha_type') == 2) {
-            return '<script src="https://www.google.com/recaptcha/api.js?hl=' . get_config('captcha_language') . '" async defer></script><style>.g-recaptcha { display: inline-block;}</style>';
+            return '<script src="https://www.google.com/recaptcha/api.js?hl=' . rawurlencode(get_config('captcha_language')) . '" async defer></script><style>.g-recaptcha { display: inline-block;}</style>';
         } else if (get_config('captcha_type') == 3) {
             return '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><style>.cf-turnstile { display: inline-block;}</style>';
         }
@@ -348,11 +317,11 @@ function GetCaptchaHTML($bootstrap = true)
 {
     if (!empty(get_config('captcha_type'))) {
         if (get_config('captcha_type') == 1) {
-            return '<div class="row text-center"><div class="col-md-12 text-center"><div class="h-captcha" data-sitekey="' . get_config('captcha_key') . '" style=\'margin:10px auto\'></div></div></div>';
+            return '<div class="row text-center"><div class="col-md-12 text-center"><div class="h-captcha" data-sitekey="' . h(get_config('captcha_key')) . '" style=\'margin:10px auto\'></div></div></div>';
         } else if (get_config('captcha_type') == 2) {
-            return '<div class="row text-center"><div class="col-md-12 text-center"><div class="g-recaptcha" data-sitekey="' . get_config('captcha_key') . '" style=\'margin:10px auto\'></div></div></div>';
+            return '<div class="row text-center"><div class="col-md-12 text-center"><div class="g-recaptcha" data-sitekey="' . h(get_config('captcha_key')) . '" style=\'margin:10px auto\'></div></div></div>';
         } else if (get_config('captcha_type') == 3) {
-            return '<div class="row text-center"><div class="col-md-12 text-center"><div class="cf-turnstile" data-sitekey="' . get_config('captcha_key') . '" style=\'margin:10px auto\'></div></div></div>';
+            return '<div class="row text-center"><div class="col-md-12 text-center"><div class="cf-turnstile" data-sitekey="' . h(get_config('captcha_key')) . '" style=\'margin:10px auto\'></div></div></div>';
         } else {
             return '';
         }
@@ -360,10 +329,10 @@ function GetCaptchaHTML($bootstrap = true)
 
     if(empty($bootstrap))
     {
-        return '<div class="input-group"><input type="text" placeholder="' . lang('captcha') . '" name="captcha"></div><p style="text-align: center;margin-top: 10px;"><img src="' . user::$captcha->inline() . '" style="border - radius: 5px;"/></p>';
+        return '<div class="input-group"><input type="text" placeholder="' . h(lang('captcha')) . '" name="captcha"></div><p style="text-align: center;margin-top: 10px;"><img src="' . user::$captcha->inline() . '" style="border-radius: 5px;"/></p>';
     }
 
-    return '<div class="input-group"><span class="input-group">' . lang('captcha') . '</span><input type="text" class="form-control" placeholder="' . lang('captcha') . '" name="captcha"></div><p style="text-align: center;margin-top: 10px;"><img src="' . user::$captcha->inline() . '" style="border - radius: 5px;"/></p>';
+    return '<div class="input-group"><span class="input-group">' . h(lang('captcha')) . '</span><input type="text" class="form-control" placeholder="' . h(lang('captcha')) . '" name="captcha"></div><p style="text-align: center;margin-top: 10px;"><img src="' . user::$captcha->inline() . '" style="border-radius: 5px;"/></p>';
 }
 
 // Its from TrinityCore/account-creator
@@ -540,5 +509,5 @@ function lang($val)
 // Echo language text
 function elang($val)
 {
-    echo lang($val);
+    echo h(lang($val));
 }

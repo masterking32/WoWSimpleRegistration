@@ -1,9 +1,9 @@
 <?php
 /**
  * @author Amin Mahmoudi (MasterkinG)
- * @copyright    Copyright (c) 2019 - 2024, MasterkinG32. (https://masterking32.com)
+ * @copyright    Copyright (c) 2019 - 2027, MasterkinG32. (https://masterking32.com)
  * @link    https://masterking32.com
- **/
+ */
 
 use Gregwar\Captcha\CaptchaBuilder;
 
@@ -11,771 +11,270 @@ class user
 {
     public static $captcha;
 
-    public static function post_handler()
+    public static function post_handler(): void
     {
-        if (!empty($_GET['restore']) && !empty($_GET['key'])) {
-            self::restorepassword_setnewpw($_GET['restore'], $_GET['key']);
-        }
-
-        if (!empty($_GET['enabletfa']) && !empty($_GET['account'])) {
-            self::account_set_2fa($_GET['enabletfa'], $_GET['account']);
-        }
-
-        if (!empty($_POST['langchangever'])) {
-            self::lang_cookie_changer($_POST['langchange']);
-        }
-
-        if (!empty($_POST['submit'])) {
-            self::tfa_enable();
-            if (get_config('battlenet_support')) {
-                self::bnet_register();
-                self::bnet_changepass();
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            $action = $_POST['submit'] ?? (isset($_POST['siteid']) ? 'vote' : (isset($_POST['langchangever']) ? 'language' : ''));
+            if (!is_string($action) || !in_array($action, ['register', 'changepass', 'restorepassword', 'etfa', 'vote', 'language'], true)) {
+                http_response_code(400);
+                error_msg(lang('error_try_again'));
+            } elseif (!Security::accept($action)) {
+                error_msg(lang('error_try_again'));
             } else {
-                self::normal_register();
-                self::normal_changepass();
+                match ($action) {
+                    'language' => self::lang_cookie_changer($_POST['langchange'] ?? ''),
+                    'register' => get_config('battlenet_support') ? self::bnet_register() : self::normal_register(),
+                    'changepass' => get_config('battlenet_support') ? self::bnet_changepass() : self::normal_changepass(),
+                    'restorepassword' => AccountAction::request('reset'),
+                    'etfa' => AccountAction::request('enroll'),
+                    'vote' => vote::post_handler(),
+                };
             }
-            self::restorepassword();
-            if (empty(get_config('captcha_type'))) {
-                unset($_SESSION['captcha']);
-                self::$captcha = new CaptchaBuilder;
-                self::$captcha->build();
-                $_SESSION['captcha'] = self::$captcha->getPhrase();
-            }
-        } else {
-            if (empty(get_config('captcha_type'))) {
-                unset($_SESSION['captcha']);
-                self::$captcha = new CaptchaBuilder;
-                self::$captcha->build();
-                $_SESSION['captcha'] = self::$captcha->getPhrase();
-            }
+        }
+        if (get_config('captcha_type') == 0) {
+            self::$captcha = new CaptchaBuilder();
+            self::$captcha->build();
+            $_SESSION['captcha'] = self::$captcha->getPhrase();
         }
     }
 
-    /**
-     * Language Changer
-     */
-    public static function lang_cookie_changer($getlang)
+    private static function lang_cookie_changer(string $language): void
     {
-        $supported_langs = get_config('supported_langs');
-        if (!empty($supported_langs) && !empty($supported_langs[$getlang])) {
-            setcookie('website_lang', $getlang); //sets the language cookie to selected language
-            header("location: " . get_config("baseurl"));
-            exit();
+        if (isset(get_config('supported_langs')[$language]) && preg_match('/\A[a-z-]+\z/', $language)) {
+            setcookie('website_lang', $language, Security::cookieOptions());
+            header('Location: ' . get_config('baseurl'), true, 303);
+            exit;
         }
     }
 
-    /**
-     * Battle.net registration
-     * @return bool
-     */
-    public static function bnet_register()
+    public static function validUsername(string $name): bool
     {
-        global $antiXss;
-        if ($_POST['submit'] != 'register' || empty($_POST['password']) || empty($_POST['repassword']) || empty($_POST['email'])) {
-            return false;
-        }
+        return preg_match('/\A[a-zA-Z0-9_-]{2,16}\z/', $name) === 1;
+    }
 
-        if (!captcha_validation()) {
-            return false;
-        }
-
-        if (!filter_var($_POST['email'], FILTER_VALIDATE_EMAIL)) {
-            error_msg(lang('use_valid_email'));
-            return false;
-        }
-
-        if ($_POST['password'] != $_POST['repassword']) {
+    public static function validPassword(string $password, string $confirmation): bool
+    {
+        $max = get_config('battlenet_support') && get_config('srp6_support') && get_config('srp6_version') == 2 ? 128 : 16;
+        if ($password !== $confirmation) {
             error_msg(lang('passwords_not_equal'));
             return false;
         }
-
-        if(get_config('srp6_support') && get_config('srp6_version') == 2) {
-            if (!(strlen($_POST['password']) >= 4 && strlen($_POST['password']) <= 128)) {
-                error_msg(lang('passwords_length'));
-                return false;
-            }
+        if (strlen($password) > $max || !mb_check_encoding($password, 'UTF-8') || mb_strlen($password, 'UTF-8') < 8
+            || preg_match('/[\x00-\x1f\x7f]/', $password)) {
+            error_msg(sprintf(lang('passwords_length'), $max));
+            return false;
         }
-        else {
-            if (!(strlen($_POST['password']) >= 4 && strlen($_POST['password']) <= 16)) {
-                error_msg(lang('passwords_length'));
-                return false;
-            }
-        }
+        return true;
+    }
 
-        if (!self::check_email_exists(strtoupper($_POST["email"]))) {
+    public static function bnet_register(): bool
+    {
+        return self::register(true);
+    }
+
+    public static function normal_register(): bool
+    {
+        return self::register(false);
+    }
+
+    private static function register(bool $bnet): bool
+    {
+        if (($_POST['submit'] ?? '') !== 'register' || !captcha_validation()) {
+            return false;
+        }
+        $email = strtoupper($_POST['email'] ?? '');
+        $name = $bnet ? $email : strtoupper($_POST['username'] ?? '');
+        $password = $_POST['password'] ?? '';
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            error_msg(lang('use_valid_email'));
+            return false;
+        }
+        if (!$bnet && !self::validUsername($name)) {
+            error_msg(lang('use_valid_username'));
+            return false;
+        }
+        if (!self::validPassword($password, $_POST['repassword'] ?? '')) {
+            return false;
+        }
+        if ((($bnet || !get_config('multiple_email_use')) && !self::check_email_exists($email))
+            || ($bnet && self::get_bnetaccount_by_email($email)) || (!$bnet && !self::check_username_exists($name))) {
             error_msg(lang('username_or_email_exists'));
             return false;
         }
 
-        if (empty(get_config('soap_for_register'))) {
-            if (empty(get_config('srp6_support'))) {
-                $bnet_hashed_pass = strtoupper(bin2hex(strrev(hex2bin(strtoupper(hash('sha256', strtoupper(hash('sha256', strtoupper($_POST['email'])) . ':' . strtoupper($_POST['password']))))))));
-                database::$auth->insert('battlenet_accounts', [
-                    'email' => $antiXss->xss_clean(strtoupper($_POST['email'])),
-                    'sha_pass_hash' => $antiXss->xss_clean($bnet_hashed_pass),
-                ]);
-
-                $bnet_account_id = database::$auth->lastInsertId();
-                $username = $bnet_account_id . '#1';
-                $hashed_pass = strtoupper(sha1(strtoupper($username . ':' . $_POST['password'])));
-                database::$auth->insert('account', [
-                    'username' => $antiXss->xss_clean(strtoupper($username)),
-                    'sha_pass_hash' => $antiXss->xss_clean($hashed_pass),
-                    'email' => $antiXss->xss_clean(strtoupper($_POST['email'])),
-                    'expansion' => $antiXss->xss_clean(get_config('expansion')),
-                    'battlenet_account' => $bnet_account_id,
-                    'battlenet_index' => 1,
-                ]);
-                success_msg(lang('account_created'));
-                return true;
+        if (get_config('soap_for_register')) {
+            $args = ['{USERNAME}' => $name, '{PASSWORD}' => $password, '{EMAIL}' => $email];
+            if (!soap_command('soap_ca_command', $args)) {
+                error_msg(lang('error_try_again'));
+                return false;
             }
-            
-            if(get_config('srp6_version') == 0) {
-                $bnet_hashed_pass = strtoupper(bin2hex(strrev(hex2bin(strtoupper(hash('sha256', strtoupper(hash('sha256', strtoupper($_POST['email'])) . ':' . strtoupper($_POST['password']))))))));
-                database::$auth->insert('battlenet_accounts', [
-                    'email' => $antiXss->xss_clean(strtoupper($_POST['email'])),
-                    'sha_pass_hash' => $antiXss->xss_clean($bnet_hashed_pass),
-                ]);
-                
-                $bnet_account_id = database::$auth->lastInsertId();
-                $username = $bnet_account_id . '#1';
-                list($salt, $verifier) = getRegistrationData($username, $_POST['password']);
-                database::$auth->insert('account', [
-                    'username' => $antiXss->xss_clean(strtoupper($username)),
-                    get_core_config("salt_field") => $salt,
-                    get_core_config("verifier_field") => $verifier,
-                    'email' => $antiXss->xss_clean(strtoupper($_POST['email'])),
-                    'expansion' => $antiXss->xss_clean(get_config('expansion')),
-                    'battlenet_account' => $bnet_account_id,
-                    'battlenet_index' => 1,
-                ]);
-                success_msg(lang('account_created'));
-                return true;
+            if (!$bnet) {
+                if (get_config('soap_asa_command')) {
+                    soap_command('soap_asa_command', ['{USERNAME}' => $name, '{EXPANSION}' => get_config('expansion')]);
+                }
+                database::$auth->update('account', ['email' => $email], ['username' => $name]);
             }
-            
-            if(get_config('srp6_version') == 1) {
-                list($salt, $verifier) = getRegistrationDataBnetV1(strtoupper($_POST['email']), $_POST['password']);
-                database::$auth->insert('battlenet_accounts', [
-                    'email' => $antiXss->xss_clean(strtoupper($_POST['email'])),
-                    'srp_version' => 1,
-                    get_core_config("salt_field") => $salt,
-                    get_core_config("verifier_field") => $verifier,
-                ]);
-                
-                $bnet_account_id = database::$auth->lastInsertId();
-                $game_account_name = $bnet_account_id . '#1';
-                list($game_account_salt, $game_account_verifier) = getRegistrationData($game_account_name, $_POST['password']);
-                database::$auth->insert('account', [
-                    'username' => $antiXss->xss_clean($game_account_name),
-                    get_core_config("salt_field") => $game_account_salt,
-                    get_core_config("verifier_field") => $game_account_verifier,
-                    'email' => $antiXss->xss_clean(strtoupper($_POST['email'])),
-                    'expansion' => $antiXss->xss_clean(get_config('expansion')),
-                    'battlenet_account' => $bnet_account_id,
-                    'battlenet_index' => 1,
-                ]);
-                success_msg(lang('account_created'));
-                return true;
-            }
-            
-            if(get_config('srp6_version') == 2) {
-                list($salt, $verifier) = getRegistrationDataBnetV2(strtoupper($_POST['email']), $_POST['password']);
-                database::$auth->insert('battlenet_accounts', [
-                    'email' => $antiXss->xss_clean(strtoupper($_POST['email'])),
-                    'srp_version' => 2,
-                    get_core_config("salt_field") => $salt,
-                    get_core_config("verifier_field") => $verifier,
-                ]);
-                
-                $bnet_account_id = database::$auth->lastInsertId();
-                $game_account_name = $bnet_account_id . '#1';
-                list($game_account_salt, $game_account_verifier) = getRegistrationData($game_account_name, substr($_POST['password'], 0, 16));
-                database::$auth->insert('account', [
-                    'username' => $antiXss->xss_clean($game_account_name),
-                    get_core_config("salt_field") => $game_account_salt,
-                    get_core_config("verifier_field") => $game_account_verifier,
-                    'email' => $antiXss->xss_clean(strtoupper($_POST['email'])),
-                    'expansion' => $antiXss->xss_clean(get_config('expansion')),
-                    'battlenet_account' => $bnet_account_id,
-                    'battlenet_index' => 1,
-                ]);
-                success_msg(lang('account_created'));
-                return true;
-            }
-        }
-
-        $command = str_replace('{USERNAME}', $antiXss->xss_clean($_POST['email']), get_config('soap_ca_command'));
-        $command = str_replace('{PASSWORD}', $antiXss->xss_clean($_POST['password']), $command);
-        if (RemoteCommandWithSOAP($command)) {
-            success_msg(lang('account_created'));
         } else {
-            error_msg(lang('error_try_again'));
+            try {
+                database::$auth->transactional(function ($db) use ($name, $password, $email, $bnet) {
+                    $account = ['email' => $email, 'expansion' => get_config('expansion')];
+                    if ($bnet) {
+                        $db->insert('battlenet_accounts', ['email' => $email] + self::bnetCredentials($email, $password));
+                        $id = $db->lastInsertId();
+                        $name = $id . '#1';
+                        $account += ['battlenet_account' => $id, 'battlenet_index' => 1];
+                    }
+                    $db->insert('account', $account + ['username' => $name] + self::gameCredentials($name, $password));
+                });
+            } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException) {
+                error_msg(lang('username_or_email_exists'));
+                return false;
+            }
         }
+        success_msg(lang('account_created'));
         return true;
     }
 
-    /**
-     * Registration without battle net servers.
-     * @return bool
-     */
-    public static function normal_register()
+    private static function gameCredentials(string $name, string $password): array
     {
-        global $antiXss;
-        if ($_POST['submit'] != 'register' || empty($_POST['password']) || empty($_POST['username']) || empty($_POST['repassword']) || empty($_POST['email'])) {
+        if (!get_config('srp6_support')) {
+            return ['sha_pass_hash' => strtoupper(sha1(strtoupper($name . ':' . $password)))];
+        }
+        [$salt, $verifier] = getRegistrationData(strtoupper($name), substr($password, 0, 16));
+        return [get_core_config('salt_field') => $salt, get_core_config('verifier_field') => $verifier];
+    }
+
+    private static function bnetCredentials(string $email, string $password): array
+    {
+        $version = get_config('srp6_support') ? (int) get_config('srp6_version') : 0;
+        if ($version === 0) {
+            $username = strtoupper(hash('sha256', strtoupper($email)));
+            $hash = hash('sha256', $username . ':' . strtoupper($password), true);
+            return ['sha_pass_hash' => strtoupper(bin2hex(strrev($hash)))];
+        }
+        [$salt, $verifier] = match ($version) {
+            1 => getRegistrationDataBnetV1($email, $password),
+            2 => getRegistrationDataBnetV2($email, $password),
+        };
+        return ['srp_version' => $version, get_core_config('salt_field') => $salt, get_core_config('verifier_field') => $verifier];
+    }
+
+    // Only operate on a linked Battle.net account. Email alone is not a foreign key.
+    public static function linkedAccount(array $account): array|false
+    {
+        if (!get_config('battlenet_support') || empty($account['battlenet_account'])) {
             return false;
         }
+        $db = database::$auth;
+        $sql = 'SELECT * FROM battlenet_accounts WHERE id = ? AND email = ?';
+        if ($db->isTransactionActive() && $db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\AbstractMySQLPlatform) {
+            $sql .= ' FOR UPDATE';
+        }
+        return $db->fetchAssociative($sql, [$account['battlenet_account'], strtoupper($account['email'])]);
+    }
 
-        if (!captcha_validation()) {
+    public static function passwordMatches(array $account, string $password): bool
+    {
+        if ($password === '' || strlen($password) > 128) {
             return false;
         }
-
-        if (!preg_match('/^[0-9A-Z-_]+$/', strtoupper($_POST['username']))) {
-            error_msg(lang('use_valid_username'));
-            return false;
-        }
-
-        if (!filter_var($_POST['email'], FILTER_VALIDATE_EMAIL)) {
-            error_msg(lang('use_valid_email'));
-            return false;
-        }
-
-        if ($_POST['password'] != $_POST['repassword']) {
-            error_msg(lang('passwords_not_equal'));
-            return false;
-        }
-
-        if (!(strlen($_POST['password']) >= 4 && strlen($_POST['password']) <= 16)) {
-            error_msg(lang('passwords_length'));
-            return false;
-        }
-
-        if (!(strlen($_POST['username']) >= 2 && strlen($_POST['username']) <= 16)) {
-            error_msg(lang('username_length'));
-            return false;
-        }
-
-        if (!get_config('multiple_email_use') && !self::check_email_exists(strtoupper($_POST['email']))) {
-            error_msg(lang('email_exists'));
-            return false;
-        }
-
-        if (!self::check_username_exists(strtoupper($_POST['username']))) {
-            error_msg(lang('username_exists'));
-            return false;
-        }
-
-        if (empty(get_config('soap_for_register'))) {
-            if (empty(get_config('srp6_support'))) {
-                $hashed_pass = strtoupper(sha1(strtoupper($_POST['username'] . ':' . $_POST['password'])));
-                database::$auth->insert('account', [
-                    'username' => $antiXss->xss_clean(strtoupper($_POST['username'])),
-                    'sha_pass_hash' => $antiXss->xss_clean($hashed_pass),
-                    'email' => $antiXss->xss_clean(strtoupper($_POST['email'])),
-                    //'reg_mail' => $antiXss->xss_clean(strtoupper($_POST['email'])),
-                    'expansion' => $antiXss->xss_clean(get_config('expansion')),
-                ]);
-                success_msg(lang('account_created'));
-                return true;
+        $salt = get_core_config('salt_field');
+        $verifier = get_core_config('verifier_field');
+        if (get_config('battlenet_support')) {
+            $bnet = self::linkedAccount($account);
+            if (!$bnet) {
+                return false;
             }
+            $version = get_config('srp6_support') ? (int) get_config('srp6_version') : 0;
+            if ($version === 0) {
+                $expected = self::bnetCredentials($account['email'], $password);
+                return hash_equals($expected['sha_pass_hash'], strtoupper($bnet['sha_pass_hash'] ?? ''));
+            }
+            if ((int) ($bnet['srp_version'] ?? 0) !== $version || !isset($bnet[$salt], $bnet[$verifier])) {
+                return false;
+            }
+            return match ($version) {
+                1 => verifySRP6BnetV1($account['email'], $password, $bnet[$salt], $bnet[$verifier]),
+                2 => verifySRP6BnetV2($account['email'], $password, $bnet[$salt], $bnet[$verifier]),
+                default => false,
+            };
+        }
+        if (!get_config('srp6_support')) {
+            $expected = self::gameCredentials($account['username'], $password);
+            return hash_equals($expected['sha_pass_hash'], strtoupper($account['sha_pass_hash'] ?? ''));
+        }
+        return isset($account[$salt], $account[$verifier])
+            && verifySRP6($account['username'], $password, $account[$salt], $account[$verifier]);
+    }
 
-            list($salt, $verifier) = getRegistrationData(strtoupper($_POST['username']), $_POST['password']);
-            database::$auth->insert('account', [
-                'username' => $antiXss->xss_clean(strtoupper($_POST['username'])),
-                get_core_config("salt_field") => $salt,
-                get_core_config("verifier_field") => $verifier,
-                'email' => $antiXss->xss_clean(strtoupper($_POST['email'])),
-                //'reg_mail' => $antiXss->xss_clean(strtoupper($_POST['email'])),
-                'expansion' => $antiXss->xss_clean(get_config('expansion')),
-            ]);
-            success_msg(lang('account_created'));
+    public static function writePassword(array $account, string $password): void
+    {
+        $db = database::$auth;
+        if (get_config('battlenet_support')) {
+            $bnet = self::linkedAccount($account);
+            if (!$bnet) {
+                throw new RuntimeException('Invalid account link');
+            }
+            $fields = self::bnetCredentials($account['email'], $password);
+            if (isset($fields['sha_pass_hash'])) {
+                $fields += array_intersect_key(['sessionkey' => '', 'v' => '', 's' => ''], $bnet);
+            }
+            $db->update('battlenet_accounts', $fields, ['id' => $bnet['id']]);
+        }
+        $fields = self::gameCredentials($account['username'], $password);
+        if (!get_config('srp6_support')) {
+            $fields += ['sessionkey' => '', 'v' => '', 's' => ''];
+        }
+        $db->update('account', $fields, ['id' => $account['id']]);
+        $db->delete('wsr_tokens', ['account_id' => $account['id']]);
+    }
+
+    public static function normal_changepass(): bool
+    {
+        return self::changePassword(false);
+    }
+
+    public static function bnet_changepass(): bool
+    {
+        return self::changePassword(true);
+    }
+
+    private static function changePassword(bool $bnet): bool
+    {
+        if (get_config('disable_changepassword') || ($_POST['submit'] ?? '') !== 'changepass'
+            || !captcha_validation() || !self::validPassword($_POST['password'] ?? '', $_POST['repassword'] ?? '')) {
+            return false;
+        }
+        $identifier = strtoupper($_POST[$bnet ? 'email' : 'username'] ?? '');
+        $changed = database::$auth->transactional(function ($db) use ($bnet, $identifier) {
+            $account = self::findAccount($identifier, $bnet, true);
+            if (!$account || !self::passwordMatches($account, $_POST['old_password'] ?? '')) {
+                return false;
+            }
+            self::writePassword($account, $_POST['password']);
             return true;
-        }
-
-        $command = str_replace('{USERNAME}', $antiXss->xss_clean(strtoupper($_POST['username'])), get_config('soap_ca_command'));
-        $command = str_replace('{PASSWORD}', $antiXss->xss_clean($_POST['password']), $command);
-        $command = str_replace('{EMAIL}', $antiXss->xss_clean(strtoupper($_POST['email'])), $command);
-        if (RemoteCommandWithSOAP($command)) {
-            if (!empty(get_config('soap_asa_command'))) {
-                $command_addon = str_replace('{USERNAME}', $antiXss->xss_clean(strtoupper($_POST['username'])), get_config('soap_asa_command'));
-                $command_addon = str_replace('{EXPANSION}', get_config('expansion'), $command_addon);
-                RemoteCommandWithSOAP($command_addon);
-            }
-
-            $queryBuilder = database::$auth->createQueryBuilder();
-            $queryBuilder->update('account')
-                ->set('email', ':email')
-                ->where('username = :username')
-                ->setParameter('email', $antiXss->xss_clean(strtoupper($_POST['email'])))
-                ->setParameter('username', $antiXss->xss_clean(strtoupper($_POST['username'])));
-            $queryBuilder->executeStatement();
-
-            success_msg(lang('account_created'));
-        } else {
-            error_msg(lang('error_try_again'));
-        }
-
-        return true;
-    }
-
-    /**
-     * Change password for Battle.net Cores.
-     * @return bool
-     */
-    public static function bnet_changepass()
-    {
-        global $antiXss;
-
-        if (!empty(get_config('disable_changepassword'))) {
+        });
+        if (!$changed) {
+            error_msg(lang('old_password_not_valid'));
             return false;
         }
-
-        if ($_POST['submit'] != 'changepass' || empty($_POST['password']) || empty($_POST['old_password']) || empty($_POST['repassword']) || empty($_POST['email'])) {
-            return false;
-        }
-
-        if (!captcha_validation()) {
-            return false;
-        }
-
-        if (!filter_var($_POST['email'], FILTER_VALIDATE_EMAIL)) {
-            error_msg(lang('use_valid_email'));
-            return false;
-        }
-
-        if ($_POST['password'] != $_POST['repassword']) {
-
-            error_msg(lang('passwords_not_equal'));
-            return false;
-        }
-
-        if(get_config('srp6_support') && get_config('srp6_version') == 2) {
-            if (!(strlen($_POST['password']) >= 4 && strlen($_POST['password']) <= 128)) {
-                error_msg(lang('passwords_length'));
-                return false;
-            }
-        }
-        else {
-            if (!(strlen($_POST['password']) >= 4 && strlen($_POST['password']) <= 16)) {
-                error_msg(lang('passwords_length'));
-                return false;
-            }
-        }
-
-        $userinfo = self::get_user_by_email(strtoupper($_POST['email']));
-        if ((empty(get_config('srp6_support')) && empty($userinfo['username'])) || (!empty(get_config('srp6_support')) && (get_config('srp6_version') == 0) && empty($userinfo['username']))) {
-            error_msg(lang('email_not_correct'));
-            return false;
-        }
-
-        $bnetAccountInfo = self::get_bnetaccount_by_email(strtoupper($_POST['email']));
-        if (empty($bnetAccountInfo['email']) && !empty(get_config('srp6_support')) && (get_config('srp6_version') > 0)) {
-            error_msg(lang('email_not_correct'));
-            return false;
-        }
-
-        if (empty(get_config('srp6_support'))) {
-            $Old_hashed_pass = strtoupper(sha1(strtoupper($userinfo['username'] . ':' . $_POST['old_password'])));
-            $hashed_pass = strtoupper(sha1(strtoupper($userinfo['username'] . ':' . $_POST['password'])));
-
-            if (strtoupper($userinfo['sha_pass_hash']) != $Old_hashed_pass) {
-                error_msg(lang('old_password_not_valid'));
-                return false;
-            }
-
-            $queryBuilder = database::$auth->createQueryBuilder();
-            $queryBuilder->update('account')
-                ->set('sha_pass_hash', ':sha_pass_hash')
-                ->set('sessionkey', "''")
-                ->set('v', "''")
-                ->set('s', "''")
-                ->where('id = :id')
-                ->setParameter('sha_pass_hash', $antiXss->xss_clean($hashed_pass))
-                ->setParameter('id', $userinfo['id']);
-            $queryBuilder->executeStatement();
-
-            $bnet_hashed_pass = strtoupper(bin2hex(strrev(hex2bin(strtoupper(hash('sha256', strtoupper(hash('sha256', strtoupper($userinfo['email'])) . ':' . strtoupper($_POST['password']))))))));
-
-            $queryBuilder = database::$auth->createQueryBuilder();
-            $queryBuilder->update('battlenet_accounts')
-                ->set('sha_pass_hash', ':sha_pass_hash')
-                ->set('sessionkey', "''")
-                ->set('v', "''")
-                ->set('s', "''")
-                ->where('id = :id')
-                ->setParameter('sha_pass_hash', $antiXss->xss_clean($bnet_hashed_pass))
-                ->setParameter('id', $userinfo['battlenet_account']);
-            $queryBuilder->executeStatement();
-        } else {
-            if (get_config('srp6_version') == 0) {
-                if (!verifySRP6($userinfo['username'], $_POST['old_password'], $userinfo[get_core_config("salt_field")], $userinfo[get_core_config("verifier_field")])) {
-                error_msg(lang('old_password_not_valid'));
-                return false;
-                }
-                
-                list($salt, $verifier) = getRegistrationData(strtoupper($userinfo['username']), $_POST['password']);
-                
-                $queryBuilder = database::$auth->createQueryBuilder();
-                $queryBuilder->update('account')
-                    ->set(get_core_config("salt_field"), ':salt')
-                    ->set(get_core_config("verifier_field"), ':verifier')
-                    ->where('id = :id')
-                    ->setParameter('salt', $salt)
-                    ->setParameter('verifier', $verifier)
-                    ->setParameter('id', $userinfo['id']);
-                $queryBuilder->executeStatement();
-            }
-            if (get_config('srp6_version') == 1) {
-                if (!verifySRP6BnetV1($bnetAccountInfo['email'], $_POST['old_password'], $bnetAccountInfo[get_core_config("salt_field")], $bnetAccountInfo[get_core_config("verifier_field")])) {
-                    error_msg(lang('old_password_not_valid'));
-                    return false;
-                }
-
-                $game_account_name = $bnetAccountInfo['id'] . '#1';
-                list($salt, $verifier) = getRegistrationData($game_account_name, substr($_POST['password'], 0, 16));
-                
-                $queryBuilder = database::$auth->createQueryBuilder();
-                $queryBuilder->update('account')
-                    ->set(get_core_config("salt_field"), ':salt')
-                    ->set(get_core_config("verifier_field"), ':verifier')
-                    ->where('email = :email')
-                    ->setParameter('salt', $salt)
-                    ->setParameter('verifier', $verifier)
-                    ->setParameter('email', $bnetAccountInfo['email']);
-                $queryBuilder->executeStatement();
-                
-                list($salt, $verifier) = getRegistrationDataBnetV1($bnetAccountInfo['email'], $_POST['password']);
-                
-                $queryBuilder = database::$auth->createQueryBuilder();
-                $queryBuilder->update('battlenet_accounts')
-                    ->set('srp_version', 1)
-                    ->set(get_core_config("salt_field"), ':salt')
-                    ->set(get_core_config("verifier_field"), ':verifier')
-                    ->where('id = :id')
-                    ->setParameter('salt', $salt)
-                    ->setParameter('verifier', $verifier)
-                    ->setParameter('id', $bnetAccountInfo['id']);
-                $queryBuilder->executeStatement();
-            }
-            if (get_config('srp6_version') == 2) {
-                if (!verifySRP6BnetV2($bnetAccountInfo['email'], $_POST['old_password'], $bnetAccountInfo[get_core_config("salt_field")], $bnetAccountInfo[get_core_config("verifier_field")])) {
-                    error_msg(lang('old_password_not_valid'));
-                    return false;
-                }
-                
-                $game_account_name = $bnetAccountInfo['id'] . '#1';
-                list($salt, $verifier) = getRegistrationData($game_account_name, substr($_POST['password'], 0, 16));
-                
-                $queryBuilder = database::$auth->createQueryBuilder();
-                $queryBuilder->update('account')
-                    ->set(get_core_config("salt_field"), ':salt')
-                    ->set(get_core_config("verifier_field"), ':verifier')
-                    ->where('email = :email')
-                    ->setParameter('salt', $salt)
-                    ->setParameter('verifier', $verifier)
-                    ->setParameter('email', $bnetAccountInfo['email']);
-                $queryBuilder->executeStatement();
-                
-                list($salt, $verifier) = getRegistrationDataBnetV2($bnetAccountInfo['email'], $_POST['password']);
-                
-                $queryBuilder = database::$auth->createQueryBuilder();
-                $queryBuilder->update('battlenet_accounts')
-                    ->set('srp_version', 2)
-                    ->set(get_core_config("salt_field"), ':salt')
-                    ->set(get_core_config("verifier_field"), ':verifier')
-                    ->where('id = :id')
-                    ->setParameter('salt', $salt)
-                    ->setParameter('verifier', $verifier)
-                    ->setParameter('id', $bnetAccountInfo['id']);
-                $queryBuilder->executeStatement();
-            }
-        }
-
+        Security::rotate();
         success_msg(lang('password_changed'));
         return true;
     }
 
-    /**
-     * Change password for normal servers.
-     * @return bool
-     */
-    public static function normal_changepass()
+    public static function findAccount(string $identifier, bool $bnet, bool $lock = false): array|false
     {
-        global $antiXss;
-
-        if (!empty(get_config('disable_changepassword'))) {
+        if ($bnet ? !filter_var($identifier, FILTER_VALIDATE_EMAIL) : !self::validUsername($identifier)) {
             return false;
         }
-
-        if ($_POST['submit'] != 'changepass' || empty($_POST['password']) || empty($_POST['old_password']) || empty($_POST['repassword']) || empty($_POST['username'])) {
-            return false;
+        $db = database::$auth;
+        $column = $bnet ? 'email' : 'username';
+        $sql = "SELECT * FROM account WHERE $column = ? ORDER BY id LIMIT 1";
+        if ($lock && $db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\AbstractMySQLPlatform) {
+            $sql .= ' FOR UPDATE';
         }
-
-        if (!captcha_validation()) {
-            return false;
-        }
-
-        if ($_POST['password'] != $_POST['repassword']) {
-            error_msg(lang('passwords_not_equal'));
-            return false;
-        }
-
-        if (!(strlen($_POST['password']) >= 4 && strlen($_POST['password']) <= 16)) {
-            error_msg(lang('passwords_length'));
-            return false;
-        }
-
-        $userinfo = self::get_user_by_username(strtoupper($_POST['username']));
-        if (empty($userinfo['username'])) {
-            error_msg(lang('username_not_correct'));
-            return false;
-        }
-
-        if (empty(get_config('srp6_support'))) {
-            $Old_hashed_pass = strtoupper(sha1(strtoupper($userinfo['username'] . ':' . $_POST['old_password'])));
-            $hashed_pass = strtoupper(sha1(strtoupper($userinfo['username'] . ':' . $_POST['password'])));
-            if (strtoupper($userinfo['sha_pass_hash']) != $Old_hashed_pass) {
-                error_msg(lang('old_password_not_valid'));
-                return false;
-            }
-
-            $queryBuilder = database::$auth->createQueryBuilder();
-            $queryBuilder->update('account')
-                ->set('sha_pass_hash', ':sha_pass_hash')
-                ->set('sessionkey', "''")
-                ->set('v', "''")
-                ->set('s', "''")
-                ->where('id = :id')
-                ->setParameter('sha_pass_hash', $antiXss->xss_clean($hashed_pass))
-                ->setParameter('id', $userinfo['id']);
-            $queryBuilder->executeStatement();
-        } else {
-            if (!verifySRP6($userinfo['username'], $_POST['old_password'], $userinfo[get_core_config("salt_field")], $userinfo[get_core_config("verifier_field")])) {
-                error_msg(lang('old_password_not_valid'));
-                return false;
-            }
-
-            list($salt, $verifier) = getRegistrationData(strtoupper($userinfo['username']), $_POST['password']);
-
-            $queryBuilder = database::$auth->createQueryBuilder();
-            $queryBuilder->update('account')
-                ->set(get_core_config("salt_field"), ':salt')
-                ->set(get_core_config("verifier_field"), ':verifier')
-                ->where('id = :id')
-                ->setParameter('salt', $salt)
-                ->setParameter('verifier', $verifier)
-                ->setParameter('id', $userinfo['id']);
-            $queryBuilder->executeStatement();
-        }
-
-        success_msg(lang('password_changed'));
-        return true;
-    }
-
-    /**
-     * Change password for normal servers.
-     * @return bool
-     */
-    public static function restorepassword()
-    {
-        global $antiXss;
-        if ($_POST['submit'] != 'restorepassword') {
-            return false;
-        }
-
-        if (get_config('battlenet_support') && empty($_POST['email'])) {
-            return false;
-        } elseif (!get_config('battlenet_support') && empty($_POST['username'])) {
-            return false;
-        }
-
-        if (!captcha_validation()) {
-            return false;
-        }
-
-        if (get_config('battlenet_support')) {
-            if (!filter_var($_POST['email'], FILTER_VALIDATE_EMAIL)) {
-                error_msg(lang('use_valid_email'));
-                return false;
-            }
-
-            $userinfo = self::get_user_by_email(strtoupper($_POST['email']));
-            if (empty($userinfo['email'])) {
-                error_msg(lang('email_not_correct'));
-                return false;
-            }
-
-            $field_acc = $userinfo['email'];
-        } else {
-            if (!preg_match('/^[0-9A-Z-_]+$/', strtoupper($_POST['username']))) {
-                error_msg(lang('use_valid_username'));
-                return false;
-            }
-
-            $userinfo = self::get_user_by_username(strtoupper($_POST['username']));
-            if (empty($userinfo['email'])) {
-                error_msg(lang('username_not_correct'));
-                return false;
-            }
-
-            $field_acc = $userinfo['username'];
-        }
-
-        if (!isset($userinfo['restore_key'])) {
-            self::add_password_key_to_acctbl();
-        }
-
-        $restore_key = strtolower(md5(time() . mt_rand(1000, 9999)) . mt_rand(10000, 99999));
-
-        $queryBuilder = database::$auth->createQueryBuilder();
-        $queryBuilder->update('account')
-            ->set('restore_key', ':restore_key')
-            ->where('id = :id')
-            ->setParameter('restore_key', $antiXss->xss_clean($restore_key))
-            ->setParameter('id', $userinfo['id']);
-        $queryBuilder->executeStatement();
-
-        $restorepass_URL = get_config('baseurl') . '/index.php?restore=' . strtolower($field_acc) . '&key=' . $restore_key;
-        $message = "For restore you game account open <a href='$restorepass_URL' target='_blank'>this link</a>: <BR>$restorepass_URL";
-        if (!send_phpmailer(strtolower($userinfo['email']), lang('restore_account_password'), $message)) {
-            error_msg(lang('error_try_again'));
-            return false;
-        }
-        success_msg(lang('check_your_email'));
-        return true;
-    }
-
-    public static function restorepassword_setnewpw($user_data, $restore_key)
-    {
-        global $antiXss;
-        if (empty($user_data) || empty($restore_key)) {
-            return false;
-        }
-
-        if ($restore_key == 1 || strlen($restore_key) < 30) {
-            return false;
-        }
-
-        if (get_config('battlenet_support')) {
-            if (!filter_var($user_data, FILTER_VALIDATE_EMAIL)) {
-                return false;
-            }
-
-            $userinfo = self::get_user_by_email(strtoupper($user_data));
-        } else {
-            if (!preg_match('/^[0-9A-Z-_]+$/', strtoupper($user_data))) {
-                error_msg(lang('use_valid_username'));
-                return false;
-            }
-
-            $userinfo = self::get_user_by_username(strtoupper($user_data));
-        }
-
-        if (empty($userinfo['email'])) {
-            return false;
-        }
-
-        if ($userinfo['restore_key'] != $restore_key) {
-            return false;
-        }
-
-        $new_password = generateRandomString(12);
-
-        if (get_config('battlenet_support')) {
-            $message = 'Your new account information : <br>Email: ' . strtolower($userinfo['email']) . '<br>Password: ' . $new_password;
-            if (empty(get_config('srp6_support'))) {
-                $hashed_pass = strtoupper(sha1(strtoupper($userinfo['username'] . ':' . $new_password)));
-
-                $queryBuilder = database::$auth->createQueryBuilder();
-                $queryBuilder->update('account')
-                    ->set('sha_pass_hash', ':sha_pass_hash')
-                    ->set('sessionkey', "''")
-                    ->set('v', "''")
-                    ->set('s', "''")
-                    ->set('restore_key', '1')
-                    ->where('id = :id')
-                    ->setParameter('sha_pass_hash', $antiXss->xss_clean($hashed_pass))
-                    ->setParameter('id', $userinfo['id']);
-                $queryBuilder->executeStatement();
-            } else {
-                list($salt, $verifier) = getRegistrationData(strtoupper($userinfo['username']), $new_password);
-
-                $queryBuilder = database::$auth->createQueryBuilder();
-                $queryBuilder->update('account')
-                    ->set(get_core_config("salt_field"), ':salt')
-                    ->set(get_core_config("verifier_field"), ':verifier')
-                    ->set('restore_key', '1')
-                    ->where('id = :id')
-                    ->setParameter('salt', $salt)
-                    ->setParameter('verifier', $verifier)
-                    ->setParameter('id', $userinfo['id']);
-                $queryBuilder->executeStatement();
-            }
-
-            $bnet_hashed_pass = strtoupper(bin2hex(strrev(hex2bin(strtoupper(hash('sha256', strtoupper(hash('sha256', strtoupper($userinfo['email'])) . ':' . strtoupper($new_password))))))));
-
-            $queryBuilder = database::$auth->createQueryBuilder();
-            $queryBuilder->update('battlenet_accounts')
-                ->set('sha_pass_hash', ':sha_pass_hash')
-                ->where('id = :id')
-                ->setParameter('sha_pass_hash', $antiXss->xss_clean($bnet_hashed_pass))
-                ->setParameter('id', $userinfo['battlenet_account']);
-            $queryBuilder->executeStatement();
-        } else {
-            $message = 'Your new account information : <br>Username: ' . strtolower($userinfo['username']) . '<br>Password: ' . $new_password;
-            if (empty(get_config('soap_for_register'))) {
-                if (empty(get_config('srp6_support'))) {
-                    $hashed_pass = strtoupper(sha1(strtoupper($userinfo['username'] . ':' . $new_password)));
-
-                    $queryBuilder = database::$auth->createQueryBuilder();
-                    $queryBuilder->update('account')
-                        ->set('sha_pass_hash', ':sha_pass_hash')
-                        ->set('sessionkey', "''")
-                        ->set('v', "''")
-                        ->set('s', "''")
-                        ->set('restore_key', '1')
-                        ->where('id = :id')
-                        ->setParameter('sha_pass_hash', $antiXss->xss_clean($hashed_pass))
-                        ->setParameter('id', $userinfo['id']);
-                    $queryBuilder->executeStatement();
-                } else {
-                    list($salt, $verifier) = getRegistrationData(strtoupper($userinfo['username']), $new_password);
-
-                    $queryBuilder = database::$auth->createQueryBuilder();
-                    $queryBuilder->update('account')
-                        ->set(get_core_config("salt_field"), ':salt')
-                        ->set(get_core_config("verifier_field"), ':verifier')
-                        ->set('restore_key', '1')
-                        ->where('id = :id')
-                        ->setParameter('salt', $salt)
-                        ->setParameter('verifier', $verifier)
-                        ->setParameter('id', $userinfo['id']);
-                    $queryBuilder->executeStatement();
-                }
-            } else {
-                $command = str_replace('{USERNAME}', $antiXss->xss_clean(strtoupper($userinfo['username'])), get_config('soap_cp_command'));
-                $command = str_replace('{PASSWORD}', $antiXss->xss_clean($new_password), $command);
-                if (RemoteCommandWithSOAP($command)) {
-                    success_msg(lang('password_changed'));
-
-                    $queryBuilder = database::$auth->createQueryBuilder();
-                    $queryBuilder->update('account')
-                        ->set('restore_key', '1')
-                        ->where('id = :id')
-                        ->setParameter('id', $userinfo['id']);
-                    $queryBuilder->executeStatement();
-                } else {
-                    error_msg(lang('error_try_again'));
-                    return false;
-                }
-            }
-        }
-
-        if (!send_phpmailer(strtolower($userinfo['email']), 'New Account Password', $message)) {
-            error_msg(lang('error_try_again'));
-            return false;
-        }
-        success_msg(lang('check_your_email'));
-        return true;
+        return $db->fetchAssociative($sql, [strtoupper($identifier)]);
     }
 
     public static function check_email_exists($email)
@@ -908,140 +407,5 @@ class user
             return $datas;
         }
         return 0;
-    }
-
-    public static function add_password_key_to_acctbl()
-    {
-        database::$auth->executeStatement("ALTER TABLE `account` ADD COLUMN `restore_key` varchar(255) NULL DEFAULT '1';");
-        return true;
-    }
-
-    /**
-     * Enable 2fa
-     * @return bool
-     */
-    public static function tfa_enable()
-    {
-        global $antiXss;
-
-        if (empty(get_config('2fa_support'))) {
-            return false;
-        }
-
-        if (empty($_POST['submit']) || $_POST['submit'] != 'etfa' || empty($_POST['email']) || (empty(get_config('battlenet_support')) && empty($_POST['username']))) {
-            return false;
-        }
-
-        if (!captcha_validation()) {
-            return false;
-        }
-
-        $userinfo = self::get_user_by_email(strtoupper($_POST['email']));
-        if (empty($userinfo['id'])) {
-            error_msg(lang('account_is_not_valid'));
-            return false;
-        }
-
-        if (empty(get_config('battlenet_support')) && strtolower($userinfo['username']) != strtolower($_POST['username'])) {
-            error_msg(lang('account_is_not_valid'));
-            return false;
-        }
-
-        $verify_key = md5(strtolower($userinfo['email']) . "_" . time() . rand(1, 999999));
-
-        if (!isset($userinfo['restore_key'])) {
-            self::add_password_key_to_acctbl();
-        }
-
-        $queryBuilder = database::$auth->createQueryBuilder();
-        $queryBuilder->update('account')
-            ->set('restore_key', ':restore_key')
-            ->where('id = :id')
-            ->setParameter('restore_key', $antiXss->xss_clean($verify_key))
-            ->setParameter('id', $userinfo['id']);
-        $queryBuilder->executeStatement();
-
-        $account = $userinfo['email'];
-        if (empty(get_config('battlenet_support'))) {
-            $account = $userinfo['username'];
-        }
-
-        $restorepass_URL = get_config('baseurl') . '/index.php?enabletfa=' . strtolower($verify_key) . '&account=' . strtolower($account);
-        $message = "Hey, to enable Two-Factor Authentication (2FA), Please open  <a href='$restorepass_URL' target='_blank'>this link</a>: <BR>$restorepass_URL";
-        if (!send_phpmailer(strtolower($userinfo['email']), 'Enable Account 2FA', $message)) {
-            error_msg(lang('error_try_again'));
-            return false;
-        }
-        success_msg(lang('check_your_email'));
-        return true;
-    }
-
-    public static function account_set_2fa($verify_key, $account)
-    {
-        global $antiXss;
-
-        if (empty(get_config('2fa_support'))) {
-            return false;
-        }
-
-        if (empty($verify_key) || empty($account)) {
-            return false;
-        }
-
-        if ($verify_key == 1 || strlen($verify_key) < 30) {
-            return false;
-        }
-
-        if (get_config('battlenet_support')) {
-            if (!filter_var($account, FILTER_VALIDATE_EMAIL)) {
-                return false;
-            }
-
-            $userinfo = self::get_user_by_email(strtoupper($account));
-        } else {
-            if (!preg_match('/^[0-9A-Z-_]+$/', strtoupper($account))) {
-                return false;
-            }
-
-            $userinfo = self::get_user_by_username(strtoupper($account));
-        }
-
-        if (empty($userinfo['email'])) {
-            return false;
-        }
-
-        if ($userinfo['restore_key'] != $verify_key) {
-            return false;
-        }
-
-        $accountName = get_config('battlenet_support') ? $userinfo['email'] : $userinfo['username'];
-        [$tfa_key, $qrCode] = create_2fa_enrollment($accountName);
-
-        $queryBuilder = database::$auth->createQueryBuilder();
-        $queryBuilder->update('account')
-            ->set('restore_key', '1')
-            ->where('id = :id')
-            ->setParameter('id', $userinfo['id']);
-        $queryBuilder->executeStatement();
-
-        $command = str_replace('{USERNAME}', $antiXss->xss_clean(strtoupper($userinfo['username'])), get_config('soap_2d_command'));
-        RemoteCommandWithSOAP($command);
-        $command = str_replace('{USERNAME}', $antiXss->xss_clean(strtoupper($userinfo['username'])), get_config('soap_2e_command'));
-        $command = str_replace('{SECRET}', $tfa_key, $command);
-        if (!RemoteCommandWithSOAP($command)) {
-            error_msg(lang('error_try_again'));
-            return false;
-        }
-
-        $message = 'Two-Factor Authentication (2FA) enabled on your account.<br>Please scan the barcode with Google Authenticator.<BR>';
-        $message .= '<img src="cid:account-2fa" alt="Authenticator QR code"><BR>';
-        $message .= 'or you can add this code to Google Authenticator: <B>' . $tfa_key . '</B>.<BR>';
-
-        if (!send_phpmailer(strtolower($userinfo['email']), 'Account 2FA enabled', $message, $qrCode)) {
-            error_msg(lang('error_try_again'));
-            return false;
-        }
-        success_msg(lang('check_your_email'));
-        return true;
     }
 }

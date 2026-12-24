@@ -1,7 +1,7 @@
 <?php
 /**
  * @author Amin Mahmoudi (MasterkinG)
- * @copyright    Copyright (c) 2019 - 2024, MasterkinG32. (https://masterking32.com)
+ * @copyright    Copyright (c) 2019 - 2027, MasterkinG32. (https://masterking32.com)
  * @link    https://masterking32.com
  **/
 
@@ -101,7 +101,7 @@ $language['use_valid_email'] = 'Utilisez des caractères valides pour l\'email.'
 $language['use_valid_username'] = 'Utilisez des caractères valides pour le pseudo.';
 $language['old_password_not_valid'] = 'L\'ancien mot de passe n\'est pas valide.';
 $language['passwords_not_equal'] = 'Les mots de passe ne sont pas les mêmes.';
-$language['passwords_length'] = 'La longueur du mot de passe n\'est pas valide.';
+$language['passwords_length'] = 'Utilisez au moins 8 caractères et au maximum %d octets.';
 $language['username_length'] = 'La longueur du pseudo n\'est pas valide.';
 $language['username_or_email_exists'] = 'Le pseudo ou l\'email.';
 $language['email_exists'] = 'L\'email existe déjà.';
@@ -122,3 +122,8 @@ $language['turnstile_not_valid'] = 'Cloudflare Turnstile n\'est pas valide.';
 $language['captcha_required'] = 'Le Captcha est obligatoire.';
 
 $language['language_btn'] = 'Langue';
+$language['request_received'] = 'Si le compte est éligible, vous recevrez un lien par e-mail.';
+$language['link_instructions'] = 'Ouvrez ce lien dans les 15 minutes. Si vous n’avez pas fait cette demande, ignorez cet e-mail.';
+$language['invalid_link'] = 'Ce lien est invalide ou a expiré. Demandez un nouveau lien.';
+$language['otp_instructions'] = 'Scannez le code QR avec votre application d’authentification et saisissez le code à six chiffres.';
+$language['factor_enabled'] = 'L’authentification à deux facteurs est activée.';

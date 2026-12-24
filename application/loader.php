@@ -1,26 +1,27 @@
 <?php
 /**
  * @author Amin Mahmoudi (MasterkinG)
- * @copyright    Copyright (c) 2019 - 2024, MasterkinG32. (https://masterking32.com)
+ * @copyright    Copyright (c) 2019 - 2027, MasterkinG32. (https://masterking32.com)
  * @link    https://masterking32.com
  * @Description : It's not masterking32 framework !
  **/
 
-use voku\helper\AntiXSS;
-
-header('X-Powered-Framework: MasterkinG-Framework');
-header('X-Powered-CMS: MasterkinG-CMS');
-
-ob_start();
-session_start();
-
-define('base_path', str_replace('application/loader.php', '', str_replace("\\", '/', __FILE__)));
-define('app_path', str_replace('application/loader.php', '', str_replace("\\", '/', __FILE__)) . 'application/');
+define('base_path', dirname(__DIR__) . '/');
+define('app_path', __DIR__ . '/');
 
 require app_path . 'vendor/autoload.php';
 require_once app_path . 'config/config.php';
 require_once app_path . 'include/core_handler.php';
 require_once app_path . 'include/functions.php';
+
+require_once app_path . 'include/security.php';
+require_once app_path . 'include/AccountAction.php';
+
+$config['baseurl'] = rtrim(get_config('baseurl'), '/');
+Security::start();
+if (!preg_match('/\A[a-z0-9_-]+\z/i', get_config('template'))) {
+    throw new RuntimeException('Invalid template');
+}
 
 /* Configuration check */
 if (!get_config('disable_changepassword') && get_config('soap_for_register')) {
@@ -28,7 +29,7 @@ if (!get_config('disable_changepassword') && get_config('soap_for_register')) {
 }
 
 error_reporting(E_ALL);
-ini_set('display_errors', get_config('debug_mode') ? '1' : '0');
+ini_set('display_errors', '0');
 
 require_once app_path . 'include/database.php';
 require_once app_path . 'include/user.php';
@@ -43,13 +44,12 @@ if (!preg_match('/^([a-z-]+)$/i', $languageName) || !file_exists($languageFile))
     exit('Language is not valid!');
 }
 
-if (!empty($_COOKIE['website_lang']) && !empty($config['supported_langs'][$_COOKIE['website_lang']]) && file_exists(app_path . 'language/' . strtolower($_COOKIE['website_lang']) . '.php')) {
-    require_once app_path . 'language/' . strtolower($_COOKIE['website_lang']) . '.php';
-} else {
-    require_once $languageFile;
+$selected = $_COOKIE['website_lang'] ?? '';
+if (is_string($selected) && preg_match('/\A[a-z-]+\z/', $selected)
+    && !empty($config['supported_langs'][$selected]) && is_file(app_path . 'language/' . $selected . '.php')) {
+    $languageFile = app_path . 'language/' . $selected . '.php';
 }
-
-$antiXss = new AntiXSS();
+require_once $languageFile;
 
 if (!empty(get_config('script_version'))) {
     /* @TODO Add online version check! */

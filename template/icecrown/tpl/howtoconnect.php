@@ -12,5 +12,5 @@
     <p>3. <?php elang('create_account_tip3'); ?></p>
     <p>4. <?php elang('create_account_tip4'); ?></p>
     <p style="text-align: center;font-weight: bold;color:darkred">set
-        realmlist <?php echo get_config('realmlist'); ?></p>
+        realmlist <?php echo h(get_config('realmlist')); ?></p>
 </div>

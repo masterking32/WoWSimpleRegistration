@@ -1,7 +1,7 @@
 <?php
 /**
  * @author Amin Mahmoudi (MasterkinG)
- * @copyright    Copyright (c) 2019 - 2024, MasterkinG32. (https://masterking32.com)
+ * @copyright    Copyright (c) 2019 - 2027, MasterkinG32. (https://masterking32.com)
  * @link    https://masterking32.com
  **/
 
@@ -101,7 +101,7 @@ $language['use_valid_email'] = 'Usa caratteri validi per l\'email.';
 $language['use_valid_username'] = 'Usa caratteri validi per il nome utente.';
 $language['old_password_not_valid'] = 'La vecchia password non è valida.';
 $language['passwords_not_equal'] = 'Le password non sono uguali.';
-$language['passwords_length'] = 'La lunghezza della password non è valida.';
+$language['passwords_length'] = 'Usa almeno 8 caratteri e non più di %d byte.';
 $language['username_length'] = 'La lunghezza del nome utente non è valida.';
 $language['username_or_email_exists'] = 'Il nome utente o l\'email già esiste.';
 $language['email_exists'] = 'L\'email esiste.';
@@ -122,3 +122,8 @@ $language['turnstile_not_valid'] = 'Cloudflare Turnstile non è valido.';
 $language['captcha_required'] = 'Compila il Captcha.';
 
 $language['language_btn'] = 'Lingua';
+$language['request_received'] = 'Se l’account è idoneo, riceverai un link via email.';
+$language['link_instructions'] = 'Apri il link entro 15 minuti. Se non hai inviato la richiesta, ignora questa email.';
+$language['invalid_link'] = 'Link non valido o scaduto. Richiedine uno nuovo.';
+$language['otp_instructions'] = 'Scansiona il codice QR con l’app di autenticazione e inserisci il codice a sei cifre.';
+$language['factor_enabled'] = 'Autenticazione a due fattori attivata.';

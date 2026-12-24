@@ -1,7 +1,7 @@
 <?php
 /**
  * @author Amin Mahmoudi (MasterkinG)
- * @copyright    Copyright (c) 2019 - 2024, MasterkinG32. (https://masterking32.com)
+ * @copyright    Copyright (c) 2019 - 2027, MasterkinG32. (https://masterking32.com)
  * @link    https://masterking32.com
  **/
 
@@ -101,7 +101,7 @@ $language['use_valid_email'] = 'Use valid characters for email.';
 $language['use_valid_username'] = 'Use valid characters for username.';
 $language['old_password_not_valid'] = 'Old password is not valid.';
 $language['passwords_not_equal'] = 'Passwords is not equal.';
-$language['passwords_length'] = 'Password length is not valid.';
+$language['passwords_length'] = 'Use at least 8 characters and no more than %d bytes.';
 $language['username_length'] = 'Username length is not valid.';
 $language['username_or_email_exists'] = 'Username or Email already exists.';
 $language['email_exists'] = 'Email already exists.';
@@ -121,3 +121,8 @@ $language['recaptcha_not_valid'] = 'ReCaptcha is not valid.';
 $language['turnstile_not_valid'] = 'Cloudflare Turnstile is not valid.';
 $language['captcha_required'] = 'Captcha is required.';
 $language['language_btn'] = 'Language';
+$language['request_received'] = 'If the account is eligible, check your email for a link.';
+$language['link_instructions'] = 'Open this link within 15 minutes. If you did not request it, ignore this email.';
+$language['invalid_link'] = 'This link is invalid or expired. Request a new link.';
+$language['otp_instructions'] = 'Scan the QR code in your authenticator app and enter the six-digit code.';
+$language['factor_enabled'] = 'Two-factor authentication is enabled.';

@@ -1,7 +1,7 @@
 <?php
 /**
  * @author Amin Mahmoudi (MasterkinG)
- * @copyright    Copyright (c) 2019 - 2024, MasterkinG32. (https://masterking32.com)
+ * @copyright    Copyright (c) 2019 - 2027, MasterkinG32. (https://masterking32.com)
  * @link    https://masterking32.com
  **/
 
@@ -101,7 +101,7 @@ $language['use_valid_email'] = '请使用有效字母作为邮件地址。';
 $language['use_valid_username'] = '请使用有效字母作为用户名。';
 $language['old_password_not_valid'] = '旧密码不存在。';
 $language['passwords_not_equal'] = '密码不符合。';
-$language['passwords_length'] = '密码长度不对。';
+$language['passwords_length'] = '密码至少需要 8 个字符，最多 %d 字节。';
 $language['username_length'] = '用户名长度不对。';
 $language['username_or_email_exists'] = '该用户名或邮件地址已经存在。';
 $language['email_exists'] = '该邮件地址已经存在。';
@@ -122,3 +122,8 @@ $language['turnstile_not_valid'] = 'Cloudflare Turnstile验证码错误。';
 $language['captcha_required'] = '需要验证码。';
 
 $language['language_btn'] = '语言';
+$language['request_received'] = '如果账号符合条件，你将收到包含链接的邮件。';
+$language['link_instructions'] = '请在 15 分钟内打开链接。如果不是你本人申请，请忽略此邮件。';
+$language['invalid_link'] = '链接无效或已过期，请重新申请。';
+$language['otp_instructions'] = '用身份验证器扫描二维码，然后输入六位验证码。';
+$language['factor_enabled'] = '双重身份验证已启用。';

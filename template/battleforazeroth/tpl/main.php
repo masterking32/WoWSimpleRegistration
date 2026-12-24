@@ -33,7 +33,7 @@ require_once 'header.php'; ?>
             <div class="intro-video">
                 <div class="row">
                     <div class="col-md-8 col-md-offset-2">
-                        <img src="<?php echo $antiXss->xss_clean(get_config("baseurl")); ?>/template/<?php echo $antiXss->xss_clean(get_config("template")); ?>/img/video.png" alt="">
+                        <img src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/img/video.png" alt="">
                         <a href="https://www.youtube.com/watch?v=AyE7t0B2q2Y" class="video-popup">
                         </a>
                     </div>
@@ -53,8 +53,9 @@ require_once 'header.php'; ?>
                             <div class="sv-card">
                                 <div class="card-text" style="padding-left: 15px;padding-top: 40px; padding-bottom: 10px;">
                                     <h2 style="text-align: center;"><?php elang('create_account');?></h2>
-                                    <form action="<?php echo $antiXss->xss_clean(get_config("baseurl")); ?>/index.php#register"
+                                    <form action="<?php echo h(get_config("baseurl")); ?>/index.php#register"
                                           method="post" class="form-class" id="con_form">
+                                              <?= csrf_field() ?>
                                         <div style="padding: 10px;">
                                             <?php error_msg();
                                             success_msg(); //Display message. ?>
@@ -89,7 +90,7 @@ require_once 'header.php'; ?>
                         <div class="col-md-6 col-sm-12">
                             <div class="sv-card">
                                 <a href="news-post.html"><div class="card-img">
-                                        <img src="<?php echo $antiXss->xss_clean(get_config("baseurl")); ?>/template/<?php echo $antiXss->xss_clean(get_config("template")); ?>/img/card-3.jpg" alt="">
+                                        <img src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/img/card-3.jpg" alt="">
                                     </div></a>
                                 <div class="card-text" style="margin-top: -7px;">
                                     <?php if (empty(get_config('disable_changepassword'))) { ?>
@@ -122,8 +123,9 @@ require_once 'header.php'; ?>
                                                         </button>
                                                     </div>
                                                     <div class="modal-body">
-                                                        <form action="<?php echo $antiXss->xss_clean(get_config("baseurl")); ?>/index.php#register"
+                                                        <form action="<?php echo h(get_config("baseurl")); ?>/index.php#register"
                                                               method="post">
+                                                                  <?= csrf_field() ?>
                                                             <div>
                                                                 <ul>
                                                                     <li><?php elang('two_factor_authentication_tip1'); ?> <a
@@ -188,8 +190,9 @@ require_once 'header.php'; ?>
                                                         </button>
                                                     </div>
                                                     <div class="modal-body">
-                                                        <form action="<?php echo $antiXss->xss_clean(get_config("baseurl")); ?>/index.php#register"
+                                                        <form action="<?php echo h(get_config("baseurl")); ?>/index.php#register"
                                                               method="post" target="_blank">
+                                                                  <?= csrf_field() ?>
                                                             <?php if (get_config('battlenet_support')) { ?>
                                                                 <div class="input-group">
                                                                     <span class="input-group"><?php elang('email'); ?></span>
@@ -209,7 +212,7 @@ require_once 'header.php'; ?>
                                                                 if (!empty($vote_sites)) {
                                                                     foreach ($vote_sites as $siteID => $vote_site) {
                                                                         $tmp_id = $siteID + 1;
-                                                                        echo '<button type="submit" name="siteid" value="' . $tmp_id . '" style="border:none; background-color: transparent;"><img src="' . $vote_site['image'] . '"></button>';
+                                                                        echo '<button type="submit" name="siteid" value="' . $tmp_id . '" style="border:none; background-color: transparent;"><img src="' . h(web_url($vote_site['image'])) . '"></button>';
                                                                     }
                                                                 }
                                                                 ?>
@@ -234,8 +237,9 @@ require_once 'header.php'; ?>
                                                     </button>
                                                 </div>
                                                 <div class="modal-body">
-                                                    <form action="<?php echo $antiXss->xss_clean(get_config("baseurl")); ?>/index.php#register"
+                                                    <form action="<?php echo h(get_config("baseurl")); ?>/index.php#register"
                                                           method="post">
+                                                              <?= csrf_field() ?>
                                                         <?php if (get_config('battlenet_support')) { ?>
                                                             <div class="input-group">
                                                                 <span class="input-group"><?php elang('email'); ?></span>
@@ -274,8 +278,9 @@ require_once 'header.php'; ?>
                                                     </button>
                                                 </div>
                                                 <div class="modal-body">
-                                                    <form action="<?php echo $antiXss->xss_clean(get_config("baseurl")); ?>/index.php#register"
+                                                    <form action="<?php echo h(get_config("baseurl")); ?>/index.php#register"
                                                           method="post">
+                                                              <?= csrf_field() ?>
                                                         <?php if (get_config('battlenet_support')) { ?>
                                                             <div class="input-group">
                                                                 <span class="input-group"><?php elang('email'); ?></span>
@@ -292,7 +297,7 @@ require_once 'header.php'; ?>
                                                         <div class="input-group">
                                                             <span class="input-group"><?php elang('old_password'); ?></span>
                                                             <input type="password" class="form-control"
-                                                                   placeholder=<?php elang('old_password'); ?>"
+                                                                   placeholder="<?php elang('old_password'); ?>"
                                                name="old_password">
                                                         </div>
                                                         <div class="input-group">
@@ -343,7 +348,7 @@ require_once 'header.php'; ?>
                 <?php if (!get_config('disable_top_players')) {
                     $i = 1;
                     foreach (get_config('realmlists') as $onerealm_key => $onerealm) {
-                        echo "<h6 style='color: #005cbf;font-weight: bold;'>{$onerealm['realmname']}</h6><hr>";
+                        echo "<h6 style='color: #005cbf;font-weight: bold;'>" . h($onerealm['realmname']) . "</h6><hr>";
                         $data2show = status::get_top_playtime($onerealm['realmid']);
                         echo "<button type=\"button\" class=\"btn btn-info\" data-toggle=\"modal\"  data-aos=\"fade-up\" data-aos-delay=\"100\"data-target=\"#modal-id$i\">" . lang('play_time') . "</button><div class=\"modal\" id=\"modal-id$i\"><div class=\"modal-dialog modal-lg\"><div class=\"modal-content\">
                                             <div class=\"modal-header\"><h4 class=\"modal-title\">" . lang('top_players') . " - " . lang('play_time') . "</h4><button type=\"button\" class=\"close\" data-dismiss=\"modal\">&times;</button></div><div class=\"modal-body\">";
@@ -357,7 +362,7 @@ require_once 'header.php'; ?>
                                 if (empty($one_char['name'])) {
                                     continue;
                                 }
-                                echo '<tr><td>' . $m++ . '<th scope="row">' . $antiXss->xss_clean($one_char['name']) . '</th><td><img src=\'' . get_config("baseurl") . '/template/' . $antiXss->xss_clean(get_config("template")) . '/images/race/' . $antiXss->xss_clean($one_char["race"]) . '-' . $antiXss->xss_clean($one_char["gender"]) . '.gif\'></td><td><img src=\'' . get_config("baseurl") . '/template/' . $antiXss->xss_clean(get_config("template")) . '/images/class/' . $antiXss->xss_clean($one_char["class"]) . '.gif\'></td><td>' . $antiXss->xss_clean($one_char['level']) . '</td><td>' . $antiXss->xss_clean(get_human_time_from_sec($one_char['totaltime'])) . '</td></tr>';
+                                echo '<tr><td>' . $m++ . '<th scope="row">' . h($one_char['name']) . '</th><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/race/' . h($one_char["race"]) . '-' . h($one_char["gender"]) . '.gif\'></td><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/class/' . h($one_char["class"]) . '.gif\'></td><td>' . h($one_char['level']) . '</td><td>' . h(get_human_time_from_sec($one_char['totaltime'])) . '</td></tr>';
                             }
                             echo '</table>';
                         }
@@ -376,7 +381,7 @@ require_once 'header.php'; ?>
                                 if (empty($one_char['name'])) {
                                     continue;
                                 }
-                                echo '<tr><td>' . $m++ . '<th scope="row">' . $antiXss->xss_clean($one_char['name']) . '</th><td><img src=\'' . get_config("baseurl") . '/template/' . $antiXss->xss_clean(get_config("template")) . '/images/race/' . $antiXss->xss_clean($one_char["race"]) . '-' . $antiXss->xss_clean($one_char["gender"]) . '.gif\'></td><td><img src=\'' . get_config("baseurl") . '/template/' . $antiXss->xss_clean(get_config("template")) . '/images/class/' . $antiXss->xss_clean($one_char["class"]) . '.gif\'></td><td>' . $antiXss->xss_clean($one_char['level']) . '</td><td>' . $antiXss->xss_clean($one_char['totalKills']) . '</td></tr>';
+                                echo '<tr><td>' . $m++ . '<th scope="row">' . h($one_char['name']) . '</th><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/race/' . h($one_char["race"]) . '-' . h($one_char["gender"]) . '.gif\'></td><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/class/' . h($one_char["class"]) . '.gif\'></td><td>' . h($one_char['level']) . '</td><td>' . h($one_char['totalKills']) . '</td></tr>';
                             }
                             echo '</table>';
                         }
@@ -401,13 +406,13 @@ require_once 'header.php'; ?>
                                 if (empty($one_char['name'])) {
                                     continue;
                                 }
-                                echo '<tr><td>' . $m++ . '<th scope="row">' . $antiXss->xss_clean($one_char['name']) . '</th><td><img src=\'' . get_config("baseurl") . '/template/' . $antiXss->xss_clean(get_config("template")) . '/images/race/' . $antiXss->xss_clean($one_char["race"]) . '-' . $antiXss->xss_clean($one_char["gender"]) . '.gif\'></td><td><img src=\'' . get_config("baseurl") . '/template/' . $antiXss->xss_clean(get_config("template")) . '/images/class/' . $antiXss->xss_clean($one_char["class"]) . '.gif\'></td><td>' . $antiXss->xss_clean($one_char['level']) . '</td>';
+                                echo '<tr><td>' . $m++ . '<th scope="row">' . h($one_char['name']) . '</th><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/race/' . h($one_char["race"]) . '-' . h($one_char["gender"]) . '.gif\'></td><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/class/' . h($one_char["class"]) . '.gif\'></td><td>' . h($one_char['level']) . '</td>';
 
                                 if (get_config('expansion') >= 6) {
-                                    echo '<td>' . $antiXss->xss_clean($one_char['honorLevel']) . '</td>';
-                                    echo '<td>' . $antiXss->xss_clean($one_char['honor']) . '</td>';
+                                    echo '<td>' . h($one_char['honorLevel']) . '</td>';
+                                    echo '<td>' . h($one_char['honor']) . '</td>';
                                 } else {
-                                    echo '<td>' . $antiXss->xss_clean($one_char['totalHonorPoints']) . '</td>';
+                                    echo '<td>' . h($one_char['totalHonorPoints']) . '</td>';
                                 }
 
                                 echo '</tr>';
@@ -429,7 +434,7 @@ require_once 'header.php'; ?>
                                 if (empty($one_char['name'])) {
                                     continue;
                                 }
-                                echo '<tr><td>' . $m++ . '<th scope="row">' . $antiXss->xss_clean($one_char['name']) . '</th><td><img src=\'' . get_config("baseurl") . '/template/' . $antiXss->xss_clean(get_config("template")) . '/images/race/' . $antiXss->xss_clean($one_char["race"]) . '-' . $antiXss->xss_clean($one_char["gender"]) . '.gif\'></td><td><img src=\'' . get_config("baseurl") . '/template/' . $antiXss->xss_clean(get_config("template")) . '/images/class/' . $antiXss->xss_clean($one_char["class"]) . '.gif\'></td><td>' . $antiXss->xss_clean($one_char['level']) . '</td><td>' . $antiXss->xss_clean($one_char['arenaPoints']) . '</td></tr>';
+                                echo '<tr><td>' . $m++ . '<th scope="row">' . h($one_char['name']) . '</th><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/race/' . h($one_char["race"]) . '-' . h($one_char["gender"]) . '.gif\'></td><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/class/' . h($one_char["class"]) . '.gif\'></td><td>' . h($one_char['level']) . '</td><td>' . h($one_char['arenaPoints']) . '</td></tr>';
                             }
                             echo '</table>';
                         }
@@ -451,7 +456,7 @@ require_once 'header.php'; ?>
                                     continue;
                                 }
 
-                                echo '<tr><td>' . $m++ . '<th scope="row">' . $antiXss->xss_clean($one_char['name']) . '</th><td>' . $antiXss->xss_clean($one_char['rating']) . '</td><td>' . (!empty($character_data["name"]) ? $antiXss->xss_clean($character_data['name']) : '-') . '</td></tr>';
+                                echo '<tr><td>' . $m++ . '<th scope="row">' . h($one_char['name']) . '</th><td>' . h($one_char['rating']) . '</td><td>' . (!empty($character_data["name"]) ? h($character_data['name']) : '-') . '</td></tr>';
                             }
                             echo '</table>';
                         }
@@ -474,14 +479,14 @@ require_once 'header.php'; ?>
         <div class="row">
             <div class="col-lg-12 text-center" style="margin-top: -90px;">
                     <?php foreach (get_config('realmlists') as $onerealm_key => $onerealm) {
-                        echo "<p><span style='color: #005cbf;font-weight: bold;'>{$onerealm['realmname']}</span> <span style='font-size: 12px;'>(" . lang('online_players_msg1') . " " . user::get_online_players_count($onerealm['realmid']) . ")</span></p><hr>";
+                        echo "<p><span style='color: #005cbf;font-weight: bold;'>" . h($onerealm['realmname']) . "</span> <span style='font-size: 12px;'>(" . lang('online_players_msg1') . " " . user::get_online_players_count($onerealm['realmid']) . ")</span></p><hr>";
                         $online_chars = user::get_online_players($onerealm['realmid']);
                         if (!is_array($online_chars)) {
                             echo "<span style='color: #0d99e5;'>" . lang('online_players_msg2') . "</span>";
                         } else {
                             echo '<table class="table table-dark"><thead><tr><th scope="col">' . lang('name') . '</th><th scope="col">' . lang('race') . '</th> <th scope="col">' . lang('class') . '</th><th scope="col">' . lang('level') . '</th></tr></thead><tbody>';
                             foreach ($online_chars as $one_char) {
-                                echo '<tr><th scope="row">' . $antiXss->xss_clean($one_char['name']) . '</th><td><img src=\'' . get_config("baseurl") . '/template/' . $antiXss->xss_clean(get_config("template")) . '/images/race/' . $antiXss->xss_clean($one_char["race"]) . '-' . $antiXss->xss_clean($one_char["gender"]) . '.gif\'></td><td><img src=\'' . get_config("baseurl") . '/template/' . $antiXss->xss_clean(get_config("template")) . '/images/class/' . $antiXss->xss_clean($one_char["class"]) . '.gif\'></td><td>' . $antiXss->xss_clean($one_char['level']) . '</td></tr>';
+                                echo '<tr><th scope="row">' . h($one_char['name']) . '</th><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/race/' . h($one_char["race"]) . '-' . h($one_char["gender"]) . '.gif\'></td><td><img src=\'' . h(get_config("baseurl")) . '/template/' . h(get_config("template")) . '/images/class/' . h($one_char["class"]) . '.gif\'></td><td>' . h($one_char['level']) . '</td></tr>';
                             }
                             echo '</table>';
                         }
@@ -504,13 +509,14 @@ require_once 'header.php'; ?>
             <!-- Modal body -->
             <div class="modal-body">
                 <form action="" method="post">
+                    <?= csrf_field() ?>
                     <div class="form-group">
                         <label for="lang"><?php elang('change_lang_form_head'); ?></label>
                         <select class="form-control" id="langchange" name="langchange">
                             <?php
                                 $supported_langs = get_config('supported_langs');
                                 foreach($supported_langs as $val => $lang) {
-                                    echo '<option value="' . $val . '">' . $lang . '</option>';
+                                    echo '<option value="' . h($val) . '">' . h($lang) . '</option>';
                                 }
                             ?>
                         </select>

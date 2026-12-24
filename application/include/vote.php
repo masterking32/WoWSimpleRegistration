@@ -1,7 +1,7 @@
 <?php
 /**
  * @author Amin Mahmoudi (MasterkinG)
- * @copyright    Copyright (c) 2019 - 2024, MasterkinG32. (https://masterking32.com)
+ * @copyright    Copyright (c) 2019 - 2027, MasterkinG32. (https://masterking32.com)
  * @link    https://masterking32.com
  * @TODO: Add vote verify system.
  **/
@@ -21,9 +21,9 @@ class vote
      */
     public static function do_vote($account, $siteID)
     {
-        global $antiXss;
         $vote_sites = get_config('vote_sites');
-        if (!is_numeric($siteID) || empty($vote_sites[$siteID - 1])) {
+        $siteID = filter_var($siteID, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (!$siteID || empty($vote_sites[$siteID - 1]['site_url']) || !web_url($vote_sites[$siteID - 1]['site_url'])) {
             error_msg(lang('vote_site_not_valid'));
             return false;
         }
@@ -36,7 +36,7 @@ class vote
 
             $acc_data = user::get_user_by_email($account);
         } else {
-            if (!preg_match('/^[0-9A-Z-_]+$/', strtoupper($account))) {
+            if (!user::validUsername($account)) {
                 error_msg(lang('use_valid_username'));
                 return false;
             }
@@ -61,9 +61,9 @@ class vote
         }
 
         database::$auth->insert('votes', [
-            'ip' => $antiXss->xss_clean(strtoupper(getIP())),
-            'vote_site' => $antiXss->xss_clean($siteID),
-            'accountid' => $antiXss->xss_clean($acc_data['id']),
+            'ip' => strtoupper(getIP()),
+            'vote_site' => $siteID,
+            'accountid' => (int) $acc_data['id'],
         ]);
 
         $queryBuilder = database::$auth->createQueryBuilder();
@@ -74,7 +74,7 @@ class vote
 
         $queryBuilder->executeStatement();
 
-        header('location: ' . $vote_sites[$siteID]['site_url']);
+        header('Location: ' . $vote_sites[$siteID]['site_url'], true, 303);
         exit();
     }
 

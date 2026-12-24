@@ -1,7 +1,7 @@
 <?php
 /**
  * @author Amin Mahmoudi (MasterkinG)
- * @copyright    Copyright (c) 2019 - 2024, MasterkinG32 (https://masterking32.com)
+ * @copyright    Copyright (c) 2019 - 2027, MasterkinG32 (https://masterking32.com)
  * @link    https://masterking32.com
  **/
 ?>
@@ -14,11 +14,11 @@
 </footer>
 
 <!--====== Javascripts & Jquery ======-->
-<script src="<?php echo $antiXss->xss_clean(get_config("baseurl")); ?>/template/<?php echo $antiXss->xss_clean(get_config("template")); ?>/js/jquery-2.1.4.min.js"></script>
-<script src="<?php echo $antiXss->xss_clean(get_config("baseurl")); ?>/template/<?php echo $antiXss->xss_clean(get_config("template")); ?>/js/bootstrap.min.js"></script>
-<script src="<?php echo $antiXss->xss_clean(get_config("baseurl")); ?>/template/<?php echo $antiXss->xss_clean(get_config("template")); ?>/js/magnific-popup.min.js"></script>
-<script src="<?php echo $antiXss->xss_clean(get_config("baseurl")); ?>/template/<?php echo $antiXss->xss_clean(get_config("template")); ?>/js/owl.carousel.min.js"></script>
-<script src="<?php echo $antiXss->xss_clean(get_config("baseurl")); ?>/template/<?php echo $antiXss->xss_clean(get_config("template")); ?>/js/circle-progress.min.js"></script>
-<script src="<?php echo $antiXss->xss_clean(get_config("baseurl")); ?>/template/<?php echo $antiXss->xss_clean(get_config("template")); ?>/js/main.js"></script>
+<script src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/js/jquery-2.1.4.min.js"></script>
+<script src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/js/bootstrap.min.js"></script>
+<script src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/js/magnific-popup.min.js"></script>
+<script src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/js/owl.carousel.min.js"></script>
+<script src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/js/circle-progress.min.js"></script>
+<script src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/js/main.js"></script>
 </body>
 </html>

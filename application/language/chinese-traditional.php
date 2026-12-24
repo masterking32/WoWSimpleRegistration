@@ -1,7 +1,7 @@
 <?php
 /**
  * @author Amin Mahmoudi (MasterkinG)
- * @copyright    Copyright (c) 2019 - 2024, MasterkinG32. (https://masterking32.com)
+ * @copyright    Copyright (c) 2019 - 2027, MasterkinG32. (https://masterking32.com)
  * @link    https://masterking32.com
  **/
 
@@ -101,7 +101,7 @@ $language['use_valid_email'] = '請使用有效字母作為郵件地址。';
 $language['use_valid_username'] = '請使用有效字母作為用戶名。';
 $language['old_password_not_valid'] = '舊密碼不存在。';
 $language['passwords_not_equal'] = '密碼不符合。';
-$language['passwords_length'] = '密碼長度不對。';
+$language['passwords_length'] = '密碼至少需要 8 個字元，最多 %d 位元組。';
 $language['username_length'] = '用戶名長度不對。';
 $language['username_or_email_exists'] = '該用戶名或郵件地址已經存在。';
 $language['email_exists'] = '該郵件地址已經存在。';
@@ -122,3 +122,8 @@ $language['turnstile_not_valid'] = 'Cloudflare Turnstile驗證碼不存在。';
 $language['captcha_required'] = '需求驗證碼。';
 
 $language['language_btn'] = '語言';
+$language['request_received'] = '如果帳號符合條件，你將收到含有連結的電子郵件。';
+$language['link_instructions'] = '請在 15 分鐘內開啟連結。若非本人申請，請忽略此郵件。';
+$language['invalid_link'] = '連結無效或已過期，請重新申請。';
+$language['otp_instructions'] = '用驗證器掃描 QR 碼，然後輸入六位數驗證碼。';
+$language['factor_enabled'] = '雙重驗證已啟用。';

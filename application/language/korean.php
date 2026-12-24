@@ -1,7 +1,7 @@
 <?php
 /**
  * @author Amin Mahmoudi (MasterkinG)
- * @copyright    Copyright (c) 2019 - 2024, MasterkinG32. (https://masterking32.com)
+ * @copyright    Copyright (c) 2019 - 2027, MasterkinG32. (https://masterking32.com)
  * @link    https://masterking32.com
  **/
 
@@ -101,7 +101,7 @@ $language['use_valid_email'] = '이메일에 유효한 주소를 사용하세요
 $language['use_valid_username'] = '사용자 ID에 유효한 문자를 입력하세요';
 $language['old_password_not_valid'] = '이전 비밀번호가 틀렸습니다.';
 $language['passwords_not_equal'] = '비밀번호가 같지 않습니다.';
-$language['passwords_length'] = '비밀번호 문자 길이가 유효하지 않습니다.';
+$language['passwords_length'] = '비밀번호는 8자 이상, %d바이트 이하여야 합니다.';
 $language['username_length'] = '사용자 ID 문자 길이가 유효하지 않습니다.';
 $language['username_or_email_exists'] = '사용자 ID 또는 이메일이 이미 존재합니다.';
 $language['email_exists'] = '이미 사용중인 이메일';
@@ -122,3 +122,8 @@ $language['turnstile_not_valid'] = '보안문자가(Cloudflare Turnstile) 틀렸
 $language['captcha_required'] = '보안문자가(Captcha) 필요합니다.';
 
 $language['language_btn'] = '언어';
+$language['request_received'] = '조건에 맞는 계정이면 이메일로 링크가 전송됩니다.';
+$language['link_instructions'] = '15분 안에 링크를 여세요. 직접 요청하지 않았다면 이 메일을 무시하세요.';
+$language['invalid_link'] = '링크가 유효하지 않거나 만료되었습니다. 새 링크를 요청하세요.';
+$language['otp_instructions'] = '인증 앱에서 QR 코드를 스캔하고 6자리 코드를 입력하세요.';
+$language['factor_enabled'] = '2단계 인증이 활성화되었습니다.';

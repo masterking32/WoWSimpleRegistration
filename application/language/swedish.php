@@ -1,7 +1,7 @@
 <?php
 /**
  * @author Amin Mahmoudi (MasterkinG)
- * @copyright    Copyright (c) 2019 - 2024, MasterkinG32. (https://masterking32.com)
+ * @copyright    Copyright (c) 2019 - 2027, MasterkinG32. (https://masterking32.com)
  * @link    https://masterking32.com
  **/
 
@@ -101,7 +101,7 @@ $language['use_valid_email'] = 'Använd giltiga tecken för email.';
 $language['use_valid_username'] = 'Använd giltiga tecken för användarnamnet.';
 $language['old_password_not_valid'] = 'Gammalt lösenord är inte tillåtet.';
 $language['passwords_not_equal'] = 'Lösenorden är inte lika.';
-$language['passwords_length'] = 'Lösenord längden är inte tillåten.';
+$language['passwords_length'] = 'Använd minst 8 tecken och högst %d byte.';
 $language['username_length'] = 'Användarnamns längden är inte tillåten.';
 $language['username_or_email_exists'] = 'Användarnamnet eller Emailen finns redan.';
 $language['email_exists'] = 'Emailen finns redan.';
@@ -122,3 +122,8 @@ $language['turnstile_not_valid'] = 'Cloudflare Turnstile är inte giltig.';
 $language['captcha_required'] = 'Captcha är obligatorsik.';
 
 $language['language_btn'] = 'Språk';
+$language['request_received'] = 'Om kontot uppfyller kraven får du en länk via e-post.';
+$language['link_instructions'] = 'Öppna länken inom 15 minuter. Om du inte begärde den kan du ignorera mejlet.';
+$language['invalid_link'] = 'Länken är ogiltig eller har gått ut. Begär en ny länk.';
+$language['otp_instructions'] = 'Skanna QR-koden med autentiseringsappen och ange den sexsiffriga koden.';
+$language['factor_enabled'] = 'Tvåfaktorsautentisering har aktiverats.';

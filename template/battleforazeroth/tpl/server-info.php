@@ -13,7 +13,7 @@
             <div class="col-md-4 col-sm-6">
                 <div class="bfa-card" style="padding: 34px 25px">
                     <div class="icon">
-                        <img src="<?php echo $antiXss->xss_clean(get_config("baseurl")); ?>/template/<?php echo $antiXss->xss_clean(get_config("template")); ?>/img/card-1.png" alt="">
+                        <img src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/img/card-1.png" alt="">
                     </div>
                     <p><i class="fa fa-check"></i><?php elang('server_type'); ?>: <b>Blizzlike</b></p>
                     <p><i class="fa fa-check"></i><?php elang('xp_rate'); ?>: <b>x4</b></p>
@@ -26,19 +26,19 @@
             <div class="col-md-4 col-sm-6">
                 <div class="bfa-card">
                     <div class="icon">
-                        <img src="<?php echo $antiXss->xss_clean(get_config("baseurl")); ?>/template/<?php echo $antiXss->xss_clean(get_config("template")); ?>/img/card-2.png" alt="">
+                        <img src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/img/card-2.png" alt="">
                     </div>
                     <h2><?php elang('server_information'); ?></h2>
-                    <p><?php elang('game_version'); ?>: <b><span style="color: #007a0c"><?php echo get_config('game_version'); ?></span></b></p>
+                    <p><?php elang('game_version'); ?>: <b><span style="color: #007a0c"><?php echo h(get_config('game_version')); ?></span></b></p>
                     <p><?php elang('server_address'); ?> / <?php elang('realmlist'); ?>:</p>
-                    <p><b><span style="color: #007a0c">set realmlist <?php echo get_config('realmlist'); ?></span></p>
+                    <p><b><span style="color: #007a0c">set realmlist <?php echo h(get_config('realmlist')); ?></span></p>
                 </div>
             </div>
 
             <div class="col-md-4 col-sm-12">
                 <div class="bfa-card" style="padding: 34px 25px">
                     <div class="icon">
-                        <img src="<?php echo $antiXss->xss_clean(get_config("baseurl")); ?>/template/<?php echo $antiXss->xss_clean(get_config("template")); ?>/img/card-1.png" alt="">
+                        <img src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/img/card-1.png" alt="">
                     </div>
                     <p><i class="fa fa-check"></i><?php elang('server_uptime'); ?>: <b>99.9%</b></p>
                     <p><i class="fa fa-check"></i><?php elang('fixed_spells'); ?>: <b>95%</b></p>

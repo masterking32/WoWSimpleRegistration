@@ -3,12 +3,12 @@
  * Configuration for the web interface of a World of Warcraft private server.
  *
  * @author Amin Mahmoudi (MasterkinG)
- * @copyright Copyright (c) 2019 - 2024, MasterkinG32. (https://masterking32.com)
+ * @copyright Copyright (c) 2019 - 2027, MasterkinG32. (https://masterking32.com)
  * @link https://masterking32.com
  **/
 
 // Basic Configuration - Adjust to match your website's details.
-$config['baseurl'] = "http://localhost"; //  Must be a valid URL to prevent issues with loading images and templates.
+$config['baseurl'] = "http://localhost"; // Use HTTPS outside localhost.
 $config['page_title'] = "Simple Register"; // The title of your website as displayed in the browser tab.
 $config['language'] = "english"; // The default language for your website.
 $config['supported_langs'] = [ // Define supported languages here. You can remove any language you do not support.
@@ -27,8 +27,10 @@ $config['supported_langs'] = [ // Define supported languages here. You can remov
     'portugues' => 'Portuguese',
 ];
 
-// Debug Mode - Enable it to display errors during troubleshooting.
-$config['debug_mode'] = true; // Set to true to enable debug mode if you encounter blank screens or errors.
+$config['trusted_proxies'] = []; // Only proxies that append the real client IP to X-Forwarded-For.
+
+// Debug mode shows the error type and source location.
+$config['debug_mode'] = false; // Set to true to enable debug mode if you encounter blank screens or errors.
 // ⚠️ **Important: Remember to disable debug mode** once you have resolved the issues. Debug mode should be set to `false` before deploying the website in a production environment or going live. This helps to ensure security and performance are not compromised.
 
 // Server Information - Customize this with your server's specific details.
@@ -89,7 +91,7 @@ $config['smtp_host'] = 'smtp1.example.com'; // SMTP host address.
 $config['smtp_port'] = 587; // SMTP port.
 $config['smtp_auth'] = true; // Toggle SMTP authentication.
 $config['smtp_user'] = 'user@example.com'; // SMTP username.
-$config['smtp_pass'] = 'SECRET'; // SMTP password.
+$config['smtp_pass'] = 'CHANGE_ME'; // SMTP password.
 $config['smtp_secure'] = 'tls'; // Encryption method: 'tls' or 'ssl'.
 $config['smtp_mail'] = 'no-reply@example.com'; // The email address emails are sent from.
 
@@ -120,12 +122,13 @@ $config['captcha_language'] = 'en'; // Language for captcha (HCaptcha/ReCaptcha 
 // SOAP Interface for Account Registration - Configure if you prefer to handle account creation through the SOAP interface.
 // You don't need to enable this if you are using the default account creation method or new type of cores.
 $config['soap_for_register'] = false; // Enable this only if you are certain of your SOAP configuration.
+$config['soap_scheme'] = ''; // HTTPS for remote services, HTTP only on loopback.
 $config['soap_host'] = '127.0.0.1'; // The SOAP service address.
 $config['soap_port'] = '7878'; // The SOAP service port.
 $config['soap_uri'] = 'urn:MaNGOS'; // The SOAP URI, change as per your core's SOAP implementation.
 $config['soap_style'] = 'SOAP_RPC'; // The SOAP style.
 $config['soap_username'] = 'admin_soap'; // The username for SOAP authentication.
-$config['soap_password'] = 'admin_soap'; // The password for SOAP authentication.
+$config['soap_password'] = 'CHANGE_ME'; // The password for SOAP authentication.
 $config['soap_ca_command'] = 'account create {USERNAME} {PASSWORD}'; // The SOAP command for creating an account.
 
 // Two-Factor Authentication (2FA) - Configure 2FA if your core supports it.
@@ -133,14 +136,14 @@ $config['soap_ca_command'] = 'account create {USERNAME} {PASSWORD}'; // The SOAP
 // if you are setting up Two-Factor Authentication (2FA). This adds a layer of security by utilizing email verification.
 // To support this email-based verification for 2FA, ensure that your SMTP settings are correctly configured.
 $config['2fa_support'] = false; // Toggle to enable or disable 2FA.
-$config['soap_2d_command'] = 'account set 2fa {USERNAME} off'; // SOAP command to disable 2FA.
+$config['soap_cp_command'] = 'account set password {USERNAME} {PASSWORD} {PASSWORD}'; // Check the command for your core.
 $config['soap_2e_command'] = 'account set 2fa {USERNAME} {SECRET}'; // SOAP command to enable 2FA.
 
 // Database Information - Configure the connection details for your Auth/Realmd database.
 $config['db_auth_host'] = '127.0.0.1'; // Database host address.
 $config['db_auth_port'] = '3306'; // Database port.
-$config['db_auth_user'] = 'root'; // Database username.
-$config['db_auth_pass'] = 'root'; // Database password.
+$config['db_auth_user'] = 'registration'; // Use a dedicated account with limited permissions.
+$config['db_auth_pass'] = 'CHANGE_ME'; // Database password.
 $config['db_auth_dbname'] = 'auth'; // Database name for your auth/realmd database.
 
 // Realmlist Configuration - Configure the connection details for each realm's character database.
@@ -150,8 +153,8 @@ $config['realmlists'] = array(
         'realmname' => "Realm 1", // Realm Name
         'db_host' => "127.0.0.1", // MySQL Host IP
         'db_port' => "3306", // MySQL Host Port
-        'db_user' => "root", // MySQL username
-        'db_pass' => 'root', // MySQL password
+        'db_user' => "registration", // MySQL username
+        'db_pass' => 'CHANGE_ME', // MySQL password
         'db_name' => "characters", // Characters database name
     ),
 );
@@ -164,8 +167,8 @@ $config['realmlists'] = array( // Add your realmlist here
 'realmname' => "Realm 1",
 'db_host' => "127.0.0.1",
 'db_port' => "3306",
-'db_user' => "root",
-'db_pass' => "root",
+'db_user' => "registration",
+'db_pass' => "CHANGE_ME",
 'db_name' => "rm1_chars"
 ),
 "2" => array(
@@ -173,8 +176,8 @@ $config['realmlists'] = array( // Add your realmlist here
 'realmname' => "Realm 2",
 'db_host' => "127.0.0.1",
 'db_port' => "3306",
-'db_user' => "root",
-'db_pass' => "root",
+'db_user' => "registration",
+'db_pass' => "CHANGE_ME",
 'db_name' => "rm2_chars"
 ),
 "3" => array(
@@ -182,8 +185,8 @@ $config['realmlists'] = array( // Add your realmlist here
 'realmname' => "Realm 3",
 'db_host' => "127.0.0.1",
 'db_port' => "3306",
-'db_user' => "root",
-'db_pass' => "root",
+'db_user' => "registration",
+'db_pass' => "CHANGE_ME",
 'db_name' => "rm3_chars"
 )
 );

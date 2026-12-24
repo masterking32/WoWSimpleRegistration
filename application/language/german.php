@@ -1,7 +1,7 @@
 <?php
 /**
  * @author Amin Mahmoudi (MasterkinG)
- * @copyright    Copyright (c) 2019 - 2024, MasterkinG32. (https://masterking32.com)
+ * @copyright    Copyright (c) 2019 - 2027, MasterkinG32. (https://masterking32.com)
  * @link    https://masterking32.com
  **/
 
@@ -101,7 +101,7 @@ $language['use_valid_email'] = 'Gültige Zeichen für E-Mail verwenden.';
 $language['use_valid_username'] = 'Gültige Zeichen für den Benutzernamen verwenden.';
 $language['old_password_not_valid'] = 'Altes Passwort ist nicht korrekt.';
 $language['passwords_not_equal'] = 'Passwörter stimmen nicht überein.';
-$language['passwords_length'] = 'Passwort zu lang oder zu kurz.';
+$language['passwords_length'] = 'Verwende mindestens 8 Zeichen und höchstens %d Bytes.';
 $language['username_length'] = 'Nutzername zu lang oder zu kurz.';
 $language['username_or_email_exists'] = 'Benutzername oder E-Mail existiert bereits.';
 $language['email_exists'] = 'E-Mail existiert bereits.';
@@ -122,3 +122,8 @@ $language['turnstile_not_valid'] = 'Cloudflare Turnstile ist nicht gültig.';
 $language['captcha_required'] = 'Captcha wird benötigt.';
 
 $language['language_btn'] = 'Sprache';
+$language['request_received'] = 'Wenn dein Konto die Voraussetzungen erfüllt, erhältst du einen Link per E-Mail.';
+$language['link_instructions'] = 'Öffne den Link innerhalb von 15 Minuten. Ignoriere die E-Mail, falls du den Link nicht angefordert hast.';
+$language['invalid_link'] = 'Der Link ist ungültig oder abgelaufen. Fordere einen neuen an.';
+$language['otp_instructions'] = 'Scanne den QR-Code mit deiner Authenticator-App und gib den sechsstelligen Code ein.';
+$language['factor_enabled'] = 'Die Zwei-Faktor-Authentifizierung ist aktiviert.';

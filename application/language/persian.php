@@ -1,7 +1,7 @@
 <?php
 /**
  * @author Amin Mahmoudi (MasterkinG)
- * @copyright    Copyright (c) 2019 - 2024, MasterkinG32. (https://masterking32.com)
+ * @copyright    Copyright (c) 2019 - 2027, MasterkinG32. (https://masterking32.com)
  * @link    https://masterking32.com
  **/
 
@@ -101,7 +101,7 @@ $language['use_valid_email'] = 'ساختار ایمیل وارد شده صحیح
 $language['use_valid_username'] = 'کاراکترهای وارد شده برای نام کاربری مجاز نیست.';
 $language['old_password_not_valid'] = 'رمزعبور قدیمی صحیح نیست.';
 $language['passwords_not_equal'] = 'رمزهای عبور یکسان نیستند.';
-$language['passwords_length'] = 'طول رمزعبور صحیح نیست.';
+$language['passwords_length'] = 'رمز عبور باید حداقل ۸ نویسه و حداکثر %d بایت باشد.';
 $language['username_length'] = 'طول نام کاربری صحیح نیست.';
 $language['username_or_email_exists'] = 'نام کاربری یا ایمیل موجود است.';
 $language['email_exists'] = 'ایمیل قبلا ثبت شده است.';
@@ -122,3 +122,8 @@ $language['turnstile_not_valid'] = 'Cloudflare Turnstile صحیح نیست.';
 $language['captcha_required'] = 'کپچا اجباریست.';
 
 $language['language_btn'] = 'زبان';
+$language['request_received'] = 'اگر حساب واجد شرایط باشد، لینک به ایمیلتان ارسال می‌شود.';
+$language['link_instructions'] = 'تا ۱۵ دقیقه این لینک را باز کنید. اگر درخواستی نداده‌اید، این ایمیل را نادیده بگیرید.';
+$language['invalid_link'] = 'این لینک معتبر نیست یا منقضی شده است. لینک جدیدی درخواست کنید.';
+$language['otp_instructions'] = 'کد QR را در برنامهٔ احراز هویت اسکن کنید و کد شش‌رقمی را وارد کنید.';
+$language['factor_enabled'] = 'احراز هویت دومرحله‌ای فعال شد.';

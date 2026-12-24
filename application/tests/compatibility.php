@@ -1,7 +1,6 @@
 <?php
 
 use Doctrine\DBAL\DriverManager;
-use voku\helper\AntiXSS;
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
@@ -28,15 +27,18 @@ define('base_path', dirname(__DIR__, 2) . '/');
 require app_path . 'vendor/autoload.php';
 require app_path . 'config/config.php.sample';
 require app_path . 'include/functions.php';
+require app_path . 'include/security.php';
+require app_path . 'include/AccountAction.php';
 require app_path . 'include/database.php';
 require app_path . 'include/user.php';
 require app_path . 'include/status.php';
 require app_path . 'include/vote.php';
 require app_path . 'language/english.php';
 
-$antiXss = new AntiXSS();
 $config['debug_mode'] = false;
 $config['captcha_type'] = 4;
+$_SESSION = [];
+$_SERVER['REQUEST_METHOD'] = 'GET';
 $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
 
 // Only temporary tables are used. Never load a server's config.php.
@@ -51,12 +53,16 @@ $db = DriverManager::getConnection($port ? [
 ] : ['driver' => 'pdo_sqlite', 'memory' => true]);
 database::$auth = $db;
 database::$chars = [1 => $db];
+foreach (explode(';', trim(file_get_contents(app_path . 'security.sql'), "; \r\n")) as $ddl) {
+    $db->executeStatement(str_replace('CREATE TABLE IF NOT EXISTS', 'CREATE TEMPORARY TABLE', $ddl));
+}
+Security::prepare();
 
 $id = $port ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY';
 $db->executeStatement("CREATE TEMPORARY TABLE account (
     id $id, username VARCHAR(32) UNIQUE, email VARCHAR(255), expansion INT,
     sha_pass_hash VARCHAR(64), salt BLOB, verifier BLOB, s BLOB, v BLOB, sessionkey BLOB,
-    battlenet_account INT, battlenet_index INT, restore_key VARCHAR(255), votePoints INT DEFAULT 0
+    battlenet_account INT, battlenet_index INT, restore_key VARCHAR(255), votePoints INT DEFAULT 0, totp_secret BLOB
 )");
 $db->executeStatement("CREATE TEMPORARY TABLE battlenet_accounts (
     id $id, email VARCHAR(255) UNIQUE, srp_version INT, salt BLOB, verifier BLOB,
@@ -102,6 +108,9 @@ foreach ([-1, 0, 1, 2] as $version) {
     $_POST['password'] = $_POST['repassword'] = 'Second123';
     check(user::bnet_changepass(), "Change Battle.net $version password");
     check(!user::bnet_changepass(), "Reject previous Battle.net $version password");
+    if ($version <= 0) {
+        check(user::get_bnetaccount_by_email($email)['sessionkey'] === '', 'Reset legacy Battle.net session');
+    }
     $row = user::get_user_by_email($email);
     if ($version >= 0) {
         check(verifySRP6($row['username'], 'Second123', $row['salt'], $row['verifier']), "Linked account $version");
@@ -156,6 +165,7 @@ $config['vote_sites'] = [['site_url' => 'https://example.org', 'image' => 'https
 $_POST = [];
 $error_error = $success_msg = '';
 user::post_handler();
+$config['page_title'] = 'Test <title> "sample"';
 $templates = glob(base_path . 'template/*/tpl/main.php');
 check(count($templates) >= 7, 'Missing themes');
 foreach ($templates as $path) {
@@ -163,9 +173,15 @@ foreach ($templates as $path) {
     ob_start();
     require $path;
     $html = ob_get_clean();
+    check(!str_contains($html, $config['page_title']) && str_contains($html, h($config['page_title'])), "$path escapes title");
+    check(preg_match_all('~<form\b[^>]*method="post"[^>]*>(.*?)</form>~is', $html, $forms) === 6, "$path form count");
+    foreach ($forms[1] as $body) {
+        check(substr_count($body, csrf_field()) === 1, "$path missing CSRF field");
+    }
     foreach (['name="email"', 'Hero', 'Load Time:', '</html>', $config['battlenet_support'] ? 'cf-turnstile' : 'data:image/'] as $expected) {
         check(str_contains($html, $expected), "$path missing $expected");
     }
 }
 
-echo 'PHP ', PHP_VERSION, ' / ', $port ? 'MySQL' : 'SQLite', ' / ', $locale, ' / ', count($templates), " themes passed\n";
+require __DIR__ . '/security.php';
+echo 'PHP ', PHP_VERSION, ' / ', $port ? 'MySQL' : 'SQLite', ' / ', $locale, ' / ', count($templates), " themes and security checks passed\n";
