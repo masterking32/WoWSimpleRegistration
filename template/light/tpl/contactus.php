@@ -5,9 +5,17 @@
  * Email : lichwow_masterking@yahoo.com
  * Date: 11/26/2018 - 8:36 PM
  */
+
+if (!defined('app_path')) {
+    http_response_code(404);
+    exit;
+}
 ?>
-<div class="content_box1" style="line-height: 1.5;">
-    <p><a href="" target="_blank">Discord</a></p>
-    <p><?php elang('email'); ?> : info@my.com</p>
-    <p><?php elang('edit_on'); ?> template/<?php echo h(get_config("template")); ?>/tpl/contactus.php</p>
+<div class="contacts">
+    <?php if ($contactEmail): ?>
+        <a href="mailto:<?= h($contactEmail) ?>"><?= $lightIcon('mail') ?> <bdi><?= h($contactEmail) ?></bdi></a>
+    <?php endif; ?>
+    <?php if ($discord): ?>
+        <a href="<?= h($discord) ?>" rel="noopener noreferrer" target="_blank"><?= $lightIcon('chat') ?> Discord</a>
+    <?php endif; ?>
 </div>

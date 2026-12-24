@@ -5,70 +5,106 @@
  * Email : lichwow_masterking@yahoo.com
  * Date: 11/26/2018 - 8:36 PM
  */
-require __DIR__ . '/header.php'; ?>
-<div class="row">
-    <div class="main-box">
-        <img src="<?= h($page->assets) ?>/images/wow-logo.png" alt="<?= h(get_config('page_title')) ?>">
-        <div class="col-xs-12" style="margin-top: 20px;">
-            <nav>
-                <div class="nav nav-tabs nav-fill" id="nav-tab" role="tablist">
-                    <a class="nav-item nav-link active" id="nav-register-tab" data-toggle="tab" href="#nav-register"
-                       role="tab" aria-controls="nav-register" aria-selected="true"><?php elang('register'); ?></a>
-                    <?php if ($page->showOnline) { ?>
-                        <a class="nav-item nav-link" id="nav-serverstatus-tab" data-toggle="tab"
-                           href="#nav-serverstatus" role="tab" aria-controls="nav-serverstatus" aria-selected="false"><?php elang('server_status'); ?></a>
-                    <?php }
-                    if ($page->showRankings) { ?>
-                        <a class="nav-item nav-link" id="nav-topplayers-tab" data-toggle="tab" href="#nav-topplayers"
-                           role="tab" aria-controls="nav-topplayers" aria-selected="false"><?php elang('top_players'); ?></a>
-                    <?php } ?>
-                    <a class="nav-item nav-link" id="nav-howtoconnect-tab" data-toggle="tab"
-                       href="#nav-howtoconnect" role="tab" aria-controls="nav-howtoconnect" aria-selected="false"><?php elang('how_to_connect'); ?></a>
-                    <a class="nav-item nav-link" id="nav-contact-tab" data-toggle="tab" href="#nav-contact"
-                       role="tab" aria-controls="nav-contact" aria-selected="false"><?php elang('contact'); ?></a>
-                    <?php if($page->languages) { ?>
-                    <a class="nav-item nav-link" id="nav-language" href="#lang-modal" data-toggle="modal" data-target="#lang-modal"
-                       role="button" aria-controls="lang-modal"><?php elang('change_lang_head'); ?></a>
-                    <?php } ?>
-                </div>
-            </nav>
-            <div class="tab-content py-3 px-3 px-sm-0" id="nav-tabContent">
-                <div class="tab-pane fade show active" id="nav-register" role="tabpanel"
-                     aria-labelledby="nav-register-tab">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <?php $action = 'register'; require app_path . 'views/account-form.php'; ?>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="content_box1">
-                                <?php require __DIR__ . '/rules.php'; ?>
-                                <hr>
-                                <?php require app_path . 'views/actions.php'; ?>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <?php if ($page->showOnline): ?>
-                    <div class="tab-pane fade" id="nav-serverstatus" role="tabpanel" aria-labelledby="nav-serverstatus-tab">
-                        <?php require app_path . 'views/online.php'; ?>
-                    </div>
-                <?php endif; ?>
-                <?php if ($page->showRankings): ?>
-                    <div class="tab-pane fade" id="nav-topplayers" role="tabpanel" aria-labelledby="nav-topplayers-tab">
-                        <?php require app_path . 'views/rankings.php'; ?>
-                    </div>
-                <?php endif; ?>
-                <div class="tab-pane fade" id="nav-howtoconnect" role="tabpanel"
-                     aria-labelledby="nav-howtoconnect-tab">
-                    <?php require __DIR__ . '/howtoconnect.php'; ?>
-                </div>
-                <div class="tab-pane fade" id="nav-contact" role="tabpanel" aria-labelledby="nav-contact-tab">
-                    <?php require __DIR__ . '/contactus.php'; ?>
-                </div>
-            </div>
+
+if (!defined('app_path')) {
+    http_response_code(404);
+    exit;
+}
+
+$wallpapers = $page->wallpapers();
+$rules = array_filter((array) get_config('server_rules'), 'is_string');
+$contactEmail = filter_var(get_config('contact_email'), FILTER_VALIDATE_EMAIL);
+$discord = web_url((string) get_config('discord_url'));
+$version = get_config('game_version');
+$address = get_config('realmlist');
+$tabs = ['register' => ['register', 'user']];
+if ($page->showOnline) {
+    $tabs['serverstatus'] = ['server_status', 'pulse'];
+}
+if ($page->showRankings) {
+    $tabs['topplayers'] = ['top_players', 'trophy'];
+}
+$tabs['howtoconnect'] = ['how_to_connect', 'book'];
+if ($rules) {
+    $tabs['rules'] = ['server_rules', 'scroll'];
+}
+if ($contactEmail || $discord) {
+    $tabs['contact'] = ['contact', 'mail'];
+}
+
+require __DIR__ . '/header.php';
+?>
+<main class="scene" id="portal">
+    <?php if ($wallpapers): ?>
+        <img class="landscape" src="<?= h($wallpapers[0]) ?>" alt="" fetchpriority="high"
+             data-images="<?= h(json_encode($wallpapers, JSON_THROW_ON_ERROR)) ?>">
+    <?php endif; ?>
+    <div class="page-width stage">
+        <div class="panels">
+            <?php foreach ($tabs as $tab => [$label]): ?>
+                <section id="nav-<?= $tab ?>" role="tabpanel" aria-labelledby="nav-<?= $tab ?>-tab"
+                         tabindex="0" class="panel">
+                    <h1><?php elang($tab === 'register' ? 'create_account' : $label); ?></h1>
+                    <div class="flourish" aria-hidden="true"><span></span></div>
+                    <?php
+                    switch ($tab) {
+                        case 'register':
+                            $action = 'register';
+                            require app_path . 'views/account-form.php';
+                            require app_path . 'views/actions.php';
+                            break;
+                        case 'serverstatus':
+                            require app_path . 'views/online.php';
+                            break;
+                        case 'topplayers':
+                            require app_path . 'views/rankings.php';
+                            break;
+                        case 'howtoconnect':
+                            require __DIR__ . '/howtoconnect.php';
+                            break;
+                        case 'rules':
+                            require __DIR__ . '/rules.php';
+                            break;
+                        case 'contact':
+                            require __DIR__ . '/contactus.php';
+                            break;
+                    }
+                    ?>
+                </section>
+            <?php endforeach; ?>
         </div>
+        <aside class="realm" aria-label="<?= h(lang('server_information')) ?>">
+            <?php if ($version || $page->showOnline): ?>
+                <div class="realm-meta">
+                    <?php if ($page->showOnline): ?>
+                        <a href="#nav-serverstatus" data-panel="serverstatus">
+                            <span class="signal" aria-hidden="true"></span>
+                            <?php elang('online_players'); ?>
+                            <bdi><?= array_sum(array_column($page->realms, 'count')) ?></bdi>
+                        </a>
+                    <?php endif; ?>
+                    <?php if ($version): ?>
+                        <span><?= $lightIcon('layers') ?> <bdi dir="ltr"><?= h($version) ?></bdi></span>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
+            <?php if ($address): ?>
+                <div class="realm-address">
+                    <bdi dir="ltr"><?= h($address) ?></bdi>
+                    <button type="button" class="copy" aria-label="<?= h(lang('copy') . ' · ' . lang('realmlist')) ?>"
+                            data-copy="<?= h($address) ?>" hidden><?= $lightIcon('copy') ?></button>
+                </div>
+            <?php endif; ?>
+            <?php if (count($wallpapers) > 1): ?>
+                <div class="art-controls" hidden>
+                    <button type="button" data-step="-1" aria-label="<?= h(lang('previous_wallpaper')) ?>"><?= $lightIcon('left') ?></button>
+                    <span class="art-count" aria-live="polite" dir="ltr"></span>
+                    <button type="button" data-step="1" aria-label="<?= h(lang('next_wallpaper')) ?>"><?= $lightIcon('right') ?></button>
+                </div>
+            <?php endif; ?>
+        </aside>
     </div>
-</div>
+</main>
 <?php
 require app_path . 'views/dialogs.php';
 require __DIR__ . '/footer.php';

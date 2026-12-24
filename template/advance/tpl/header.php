@@ -39,8 +39,9 @@
     <script defer src="<?= h($page->baseUrl) ?>/template/portal.js"></script>
 </head>
 <body class="wsr-<?= h($page->theme) ?>">
-<section id="hero"
-         style="background-image: url('<?= h($page->assets) ?>/assets/img/wow-bg/<?php echo get_config('expansion') . '-' . rand(1, 6); ?>.jpg');background-size: cover;">
+<?php $wallpapers = $page->wallpapers(); ?>
+<section id="hero"<?php if ($wallpapers): ?>
+         style="background-image: url('<?= h($wallpapers[array_rand($wallpapers)]) ?>'); background-size: cover;"<?php endif; ?>>
     <div class="hero-container">
         <a href="" class="hero-logo" data-aos="zoom-in"><img style="width: 250px; max-width: 80%;"
                                                              src="<?= h($page->assets) ?>/assets/img/logo-1.png"

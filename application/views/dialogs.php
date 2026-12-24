@@ -9,14 +9,16 @@ if (!defined('app_path')) {
     http_response_code(404);
     exit;
 }
+$native = $page->theme === 'light';
+$container = $native ? 'dialog' : 'div';
 ?>
 <?php foreach ($page->dialogs() as $action => $dialog):
     $id = $dialog['id'];
     $table = isset($dialog['columns']);
     $title = ($table ? $dialog['realm'] . ' · ' : '') . lang($dialog['label']);
     ?>
-    <div class="modal wsr-modal" id="<?= h($id) ?>" role="dialog" aria-modal="true" tabindex="-1"
-         aria-labelledby="<?= h($id) ?>-title" aria-hidden="true">
+    <<?= $container ?> class="modal wsr-modal" id="<?= h($id) ?>" aria-labelledby="<?= h($id) ?>-title"
+        <?= $native ? '' : 'role="dialog" aria-modal="true" tabindex="-1" aria-hidden="true"' ?>>
         <div class="modal-dialog<?= $table ? ' modal-lg' : '' ?>" role="document">
             <div class="modal-content">
                 <div class="modal-header">
@@ -43,5 +45,5 @@ if (!defined('app_path')) {
                 </div>
             </div>
         </div>
-    </div>
+    </<?= $container ?>>
 <?php endforeach; ?>

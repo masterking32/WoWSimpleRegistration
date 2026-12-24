@@ -86,6 +86,14 @@ $config['multiple_email_use'] = false; // Change to true to allow creation of mu
 // Template Selection - Choose which template to use for the appearance of your website.
 $config['template'] = 'light'; // Available templates: light, advance, icecrown, kaelthas, battleforazeroth, legion, legion-advance.
 
+// Light and Advance share template/wallpapers. Leave blank to follow the server, or use a set (e.g. '11') or filename.
+$config['wallpaper'] = ''; // 8 Shadowlands, 9 Dragonflight, 10 The War Within, 11 Midnight.
+
+// Optional Light theme content. Leave empty to hide these items.
+$config['server_rules'] = []; // One string per rule.
+$config['contact_email'] = '';
+$config['discord_url'] = '';
+
 // SMTP Configuration - Required for sending out emails (e.g., password recovery).
 $config['smtp_host'] = 'smtp1.example.com'; // SMTP host address.
 $config['smtp_port'] = 587; // SMTP port.

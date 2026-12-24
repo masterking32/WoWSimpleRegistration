@@ -5,17 +5,14 @@
  * Email : lichwow_masterking@yahoo.com
  * Date: 11/26/2018 - 8:36 PM
  */
-?>
 
-<p>
-    <?php elang('read_before_register'); ?>
-</p>
-<ul>
-    <li><?php elang('rule'); ?> 1.</li>
-    <li><?php elang('rule'); ?> 2.</li>
-    <li><?php elang('rule'); ?> 3.</li>
-    <li><?php elang('rule'); ?> 4.</li>
-    <li><?php elang('rule'); ?> 5.</li>
-    <li><?php elang('rule'); ?> 6.</li>
-    <li><?php elang('edit_on'); ?> <b>"/template/<?php echo h(get_config("template")); ?>/tpl/rules.php"</b>.</li>
-</ul>
+if (!defined('app_path')) {
+    http_response_code(404);
+    exit;
+}
+?>
+<ol class="steps">
+    <?php foreach ($rules as $rule): ?>
+        <li><?= h($rule) ?></li>
+    <?php endforeach; ?>
+</ol>

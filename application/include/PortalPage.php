@@ -135,6 +135,29 @@ final readonly class PortalPage
         return $boards;
     }
 
+    /** Local artwork is independent of the game core and its supported expansions. */
+    public function wallpapers(): array
+    {
+        $folder = 'template/wallpapers/';
+        $collection = get_config('wallpaper');
+        if ($collection === false || $collection === '') {
+            $collection = get_config('expansion');
+        }
+        $files = [];
+        foreach (glob(base_path . $folder . '*-*.*') ?: [] as $path) {
+            $name = basename($path);
+            if (preg_match('/\A([0-9]+)-[0-9]+\.(?:jpg|webp|png)\z/', $name, $match) && is_file($path)) {
+                $url = $this->baseUrl . '/' . $folder . $name;
+                if ($collection === $name) {
+                    return [$url];
+                }
+                $files[$match[1]][] = $url;
+            }
+        }
+        $images = $files[$collection] ?? $files[2] ?? reset($files);
+        return $images ?: [];
+    }
+
     public function dialogs(): Generator
     {
         foreach ($this->forms as $action => $form) {
