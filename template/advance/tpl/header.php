@@ -7,41 +7,43 @@
  */
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= h($page->lang) ?>" dir="<?= h($page->direction) ?>">
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title><?php echo h(get_config("page_title")); ?></title>
     <meta content="" name="descriptison">
     <meta content="" name="keywords">
-    <link href="<?php echo h(get_config("baseurl")); ?>/favicon.ICO" rel="icon">
+    <link href="<?= h($page->baseUrl) ?>/favicon.ICO" rel="icon">
     <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Montserrat:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i"
           rel="stylesheet">
-    <link href="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/assets/vendor/bootstrap/css/bootstrap.min.css"
+    <link href="<?= h($page->assets) ?>/assets/vendor/bootstrap/css/bootstrap.min.css"
           rel="stylesheet">
-    <link href="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/assets/vendor/icofont/icofont.min.css"
+    <link href="<?= h($page->assets) ?>/assets/vendor/icofont/icofont.min.css"
           rel="stylesheet">
-    <link href="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/assets/vendor/boxicons/css/boxicons.min.css"
+    <link href="<?= h($page->assets) ?>/assets/vendor/boxicons/css/boxicons.min.css"
           rel="stylesheet">
-    <link href="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/assets/vendor/venobox/venobox.css"
+    <link href="<?= h($page->assets) ?>/assets/vendor/venobox/venobox.css"
           rel="stylesheet">
-    <link href="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/assets/vendor/owl.carousel/assets/owl.carousel.min.css"
+    <link href="<?= h($page->assets) ?>/assets/vendor/owl.carousel/assets/owl.carousel.min.css"
           rel="stylesheet">
-    <link href="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/assets/vendor/aos/aos.css"
+    <link href="<?= h($page->assets) ?>/assets/vendor/aos/aos.css"
           rel="stylesheet">
-    <link href="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/assets/css/style.css"
+    <link href="<?= h($page->assets) ?>/assets/css/style.css"
           rel="stylesheet">
     <?php echo getCaptchaJS(); ?>
 
     <?php echo(!empty(lang('custom_css')) ? '<style>' . lang('custom_css') . '</style>' : ''); ?>
     <?php echo(!empty(lang('tpl_advance_custom_css')) ? '<style>' . lang('tpl_advance_custom_css') . '</style>' : ''); ?>
+    <link rel="stylesheet" href="<?= h($page->baseUrl) ?>/template/portal.css">
+    <script defer src="<?= h($page->baseUrl) ?>/template/portal.js"></script>
 </head>
-<body>
+<body class="wsr-<?= h($page->theme) ?>">
 <section id="hero"
-         style="background-image: url('<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/assets/img/wow-bg/<?php echo get_config('expansion') . '-' . rand(1, 6); ?>.jpg');background-size: cover;">
+         style="background-image: url('<?= h($page->assets) ?>/assets/img/wow-bg/<?php echo get_config('expansion') . '-' . rand(1, 6); ?>.jpg');background-size: cover;">
     <div class="hero-container">
         <a href="" class="hero-logo" data-aos="zoom-in"><img style="width: 250px; max-width: 80%;"
-                                                             src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/assets/img/logo-1.png"
+                                                             src="<?= h($page->assets) ?>/assets/img/logo-1.png"
                                                              alt=""></a>
         <h1 data-aos="zoom-in"
             class="text-shadow1"><?php echo lang('welcome_to') . ' ' . h(get_config("page_title")); ?></h1>
@@ -53,64 +55,27 @@
     <div class="container">
         <div class="logo d-block d-lg-none">
             <a href="index.php"><img
-                        src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/assets/img/logo.png"
+                        src="<?= h($page->assets) ?>/assets/img/logo.png"
                         alt="" class="img-fluid"></a>
         </div>
-        <nav class="nav-menu d-none d-lg-block">
+        <nav class="nav-menu d-none d-lg-block" aria-label="<?= h(lang('menu')) ?>">
             <ul class="nav-inner">
                 <li class="active"><a href=""><?php elang('home');  ?></a></li>
                 <li><a href="#about"><?php elang('about');  ?></a></li>
                 <li><a href="#connect"><?php elang('how_to_connect');  ?></a></li>
                 <li class="nav-logo"><a href="index.php"><img
-                                src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/assets/img/logo.png"
+                                src="<?= h($page->assets) ?>/assets/img/logo.png"
                                 alt="" class="img-fluid"></a></li>
                 <li><a href="#register"><?php elang('register');  ?></a></li>
-                <li><a href="#server-status"><?php elang('server_status');  ?></a></li>
+                <?php if ($page->showOnline || $page->showRankings): ?>
+                    <li><a href="#server-status"><?php elang('server_status'); ?></a></li>
+                <?php endif; ?>
                 <li><a href="#contact"><?php elang('contact');  ?></a></li>
-                <?php if(!empty(get_config('supported_langs'))) { ?>
-                    <li><a class="nav-item nav-link" id="nav-contact-tab" data-toggle="modal" data-target="#lang-modal"
-                        role="tab" aria-controls="nav-contact" aria-selected="false"><?php elang('change_lang_head'); ?></a></li>
+                <?php if($page->languages) { ?>
+                    <li><a href="#lang-modal" data-toggle="modal" data-target="#lang-modal" aria-haspopup="dialog"><?php elang('change_lang_head'); ?></a></li>
                 <?php } ?>
             </ul>
         </nav>
     </div>
 </header>
 <main id="main">
-
-<?php if(!empty(get_config('supported_langs'))) { ?>
-<!-- Language Modal -->
-<div class="modal" id="lang-modal">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <!-- Modal Header -->
-            <div class="modal-header">
-                <h4 class="modal-title"><?php elang('change_lang_head'); ?></h4>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
-            </div>
-            <!-- Modal body -->
-            <div class="modal-body">
-                <form action="" method="post">
-                    <?= csrf_field() ?>
-                    <div class="form-group">
-                        <label for="lang"><?php elang('change_lang_form_head'); ?></label>
-                        <select class="form-control" id="langchange" name="langchange">
-                            <?php
-                                $supported_langs = get_config('supported_langs');
-                                foreach($supported_langs as $val => $lang) {
-                                    echo '<option value="' . h($val) . '">' . h($lang) . '</option>';
-                                }
-                            ?>
-                        </select>
-                    </div>
-                    <input name="langchangever" type="hidden" value="langchanger">
-                    <button type="submit" class="btn btn-primary"><?php elang('change_lang_sub'); ?></button>
-                </form>
-            </div>
-            <!-- Modal footer -->
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
-            </div>
-        </div>
-    </div>
-</div>
-<?php } ?>

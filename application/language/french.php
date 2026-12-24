@@ -22,6 +22,7 @@ $language['welcome_to'] = 'Bienvenue sur';
 $language['welcome_message'] = 'Bienvenue sur notre serveur privé, rejoignez-nous dès maintenant !';
 $language['get_started'] = 'Pour commencer';
 $language['home'] = 'Accueil';
+$language['menu'] = 'Menu';
 $language['about'] = 'A propos';
 $language['how_to_connect'] = 'Comment rejoindre';
 $language['register'] = 'Inscription';

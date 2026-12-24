@@ -313,7 +313,7 @@ function getCaptchaJS()
     return '';
 }
 
-function GetCaptchaHTML($bootstrap = true)
+function GetCaptchaHTML(bool $bootstrap = true, string $id = 'captcha'): string
 {
     if (!empty(get_config('captcha_type'))) {
         if (get_config('captcha_type') == 1) {
@@ -327,12 +327,10 @@ function GetCaptchaHTML($bootstrap = true)
         }
     }
 
-    if(empty($bootstrap))
-    {
-        return '<div class="input-group"><input type="text" placeholder="' . h(lang('captcha')) . '" name="captcha"></div><p style="text-align: center;margin-top: 10px;"><img src="' . user::$captcha->inline() . '" style="border-radius: 5px;"/></p>';
-    }
-
-    return '<div class="input-group"><span class="input-group">' . h(lang('captcha')) . '</span><input type="text" class="form-control" placeholder="' . h(lang('captcha')) . '" name="captcha"></div><p style="text-align: center;margin-top: 10px;"><img src="' . user::$captcha->inline() . '" style="border-radius: 5px;"/></p>';
+    $class = $bootstrap ? 'form-control' : '';
+    return '<div class="wsr-field"><label for="' . h($id) . '">' . h(lang('captcha')) . '</label>'
+        . '<input id="' . h($id) . '" class="' . $class . '" name="captcha" type="text" required autocomplete="off" dir="ltr">'
+        . '<img class="wsr-captcha" alt="' . h(lang('captcha')) . '" src="' . user::$captcha->inline() . '"></div>';
 }
 
 // Its from TrinityCore/account-creator

@@ -34,6 +34,7 @@ require app_path . 'include/user.php';
 require app_path . 'include/status.php';
 require app_path . 'include/vote.php';
 require app_path . 'include/Schema.php';
+require app_path . 'include/PortalPage.php';
 require app_path . 'language/english.php';
 
 $config['debug_mode'] = false;
@@ -176,6 +177,7 @@ foreach (array_keys($config['supported_langs']) as $locale) {
 $locale = $argv[1] ?? 'english';
 check(isset($config['supported_langs'][$locale]), 'Unknown test locale');
 require app_path . "language/$locale.php";
+$config['language'] = $locale;
 $config['battlenet_support'] = ($argv[2] ?? '') === 'bnet';
 $config['captcha_type'] = $config['battlenet_support'] ? 3 : 0;
 $config['2fa_support'] = true;
@@ -184,13 +186,16 @@ $_POST = [];
 $error_error = $success_msg = '';
 user::post_handler();
 $config['page_title'] = 'Test <title> "sample"';
+require __DIR__ . '/views.php';
 $templates = glob(base_path . 'template/*/tpl/main.php');
 check(count($templates) >= 7, 'Missing themes');
 foreach ($templates as $path) {
     $config['template'] = basename(dirname($path, 2));
+    $page = new PortalPage();
     ob_start();
     require $path;
     $html = ob_get_clean();
+    checkPortal($html, $page, $config['battlenet_support']);
     check(!str_contains($html, $config['page_title']) && str_contains($html, h($config['page_title'])), "$path escapes title");
     check(preg_match_all('~<form\b[^>]*method="post"[^>]*>(.*?)</form>~is', $html, $forms) === 6, "$path form count");
     foreach ($forms[1] as $body) {
@@ -207,6 +212,7 @@ foreach ($templates as $path) {
     }
 }
 
+checkOptionalViews($templates);
 require __DIR__ . '/security.php';
 require __DIR__ . '/core.php';
 echo 'PHP ', PHP_VERSION, ' / ', $port ? 'MySQL' : 'SQLite', ' / ', $locale, ' / ', count($templates), " themes, security and core checks passed\n";

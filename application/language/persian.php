@@ -22,6 +22,7 @@ $language['welcome_to'] = 'خوش آمدید به';
 $language['welcome_message'] = 'به سرور شخصی ما خوش آمدید، هم اکنون به جمع ما بپیوندید.';
 $language['get_started'] = 'شروع کنید';
 $language['home'] = 'خانه';
+$language['menu'] = 'منو';
 $language['about'] = 'درباره ما';
 $language['how_to_connect'] = 'روش اتصال';
 $language['register'] = 'ثبت نام';

@@ -22,6 +22,7 @@ $language['welcome_to'] = 'Willkommen bei';
 $language['welcome_message'] = 'Willkommen bei unserem Privat Server, Tritt uns bei!';
 $language['get_started'] = 'Starte jetzt';
 $language['home'] = 'Start';
+$language['menu'] = 'Menü';
 $language['about'] = 'Über uns';
 $language['how_to_connect'] = 'Wie du dich verbinden kannst';
 $language['register'] = 'Registrieren';

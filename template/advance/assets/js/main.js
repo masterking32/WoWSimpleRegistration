@@ -7,8 +7,24 @@
 !(function($) {
   "use strict";
 
+  function closeMobileMenu() {
+    $('body').removeClass('mobile-nav-active');
+    $('.mobile-nav-toggle').attr('aria-expanded', 'false')
+      .find('i').addClass('icofont-navigation-menu').removeClass('icofont-close');
+    $('.mobile-nav-overly').fadeOut();
+  }
+
   // Smooth scroll for the navigation menu and links with .scrollto classes
   $(document).on('click', '.nav-menu a, .mobile-nav a, .scrollto', function(e) {
+    if ($(this).is('[data-toggle="modal"]')) {
+      if ($('body').hasClass('mobile-nav-active')) {
+        closeMobileMenu();
+        $(this.hash).one('hidden.bs.modal', function() {
+          $('.mobile-nav-toggle').trigger('focus');
+        });
+      }
+      return;
+    }
     if (location.pathname.replace(/^\//, '') == this.pathname.replace(/^\//, '') && location.hostname == this.hostname) {
       e.preventDefault();
       var target = $(this.hash);
@@ -35,9 +51,7 @@
         }
 
         if ($('body').hasClass('mobile-nav-active')) {
-          $('body').removeClass('mobile-nav-active');
-          $('.mobile-nav-toggle i').toggleClass('icofont-navigation-menu icofont-close');
-          $('.mobile-nav-overly').fadeOut();
+          closeMobileMenu();
         }
         return false;
       }
@@ -52,11 +66,13 @@
     $('body').append($mobile_nav);
     $('.mobile-nav .nav-logo').remove();
     $('body').prepend('<button type="button" class="mobile-nav-toggle d-lg-none"><i class="icofont-navigation-menu"></i></button>');
+    $('.mobile-nav-toggle').attr('aria-label', $mobile_nav.attr('aria-label')).attr('aria-expanded', 'false');
     $('body').append('<div class="mobile-nav-overly"></div>');
 
     $(document).on('click', '.mobile-nav-toggle', function(e) {
       $('body').toggleClass('mobile-nav-active');
-      $('.mobile-nav-toggle i').toggleClass('icofont-navigation-menu icofont-close');
+      $(this).attr('aria-expanded', $('body').hasClass('mobile-nav-active') ? 'true' : 'false')
+        .find('i').toggleClass('icofont-navigation-menu icofont-close');
       $('.mobile-nav-overly').toggle();
     });
 
@@ -70,9 +86,7 @@
       var container = $(".mobile-nav, .mobile-nav-toggle");
       if (!container.is(e.target) && container.has(e.target).length === 0) {
         if ($('body').hasClass('mobile-nav-active')) {
-          $('body').removeClass('mobile-nav-active');
-          $('.mobile-nav-toggle i').toggleClass('icofont-navigation-menu icofont-close');
-          $('.mobile-nav-overly').fadeOut();
+          closeMobileMenu();
         }
       }
     });

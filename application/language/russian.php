@@ -22,6 +22,7 @@ $language['welcome_to'] = 'Добро пожаловать на';
 $language['welcome_message'] = 'Добро пожаловать на наш сервер, присоединяйся!';
 $language['get_started'] = 'Начать';
 $language['home'] = 'Домой';
+$language['menu'] = 'Меню';
 $language['about'] = 'О нас';
 $language['how_to_connect'] = 'Как подключиться';
 $language['register'] = 'Регистрация';

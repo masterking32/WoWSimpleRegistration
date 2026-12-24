@@ -9,6 +9,8 @@ use Gregwar\Captcha\CaptchaBuilder;
 
 class user
 {
+    public const USERNAME_PATTERN = '[a-zA-Z0-9_\-]{2,16}';
+    public const MIN_PASSWORD_LENGTH = 8;
     public static $captcha;
 
     public static function post_handler(): void
@@ -49,17 +51,22 @@ class user
 
     public static function validUsername(string $name): bool
     {
-        return preg_match('/\A[a-zA-Z0-9_-]{2,16}\z/', $name) === 1;
+        return preg_match('/\A' . self::USERNAME_PATTERN . '\z/', $name) === 1;
+    }
+
+    public static function passwordByteLimit(): int
+    {
+        return get_config('battlenet_support') && get_config('srp6_support') && get_config('srp6_version') == 2 ? 128 : 16;
     }
 
     public static function validPassword(string $password, string $confirmation): bool
     {
-        $max = get_config('battlenet_support') && get_config('srp6_support') && get_config('srp6_version') == 2 ? 128 : 16;
+        $max = self::passwordByteLimit();
         if ($password !== $confirmation) {
             error_msg(lang('passwords_not_equal'));
             return false;
         }
-        if (strlen($password) > $max || !mb_check_encoding($password, 'UTF-8') || mb_strlen($password, 'UTF-8') < 8
+        if (strlen($password) > $max || !mb_check_encoding($password, 'UTF-8') || mb_strlen($password, 'UTF-8') < self::MIN_PASSWORD_LENGTH
             || preg_match('/[\x00-\x1f\x7f]/', $password)) {
             error_msg(sprintf(lang('passwords_length'), $max));
             return false;

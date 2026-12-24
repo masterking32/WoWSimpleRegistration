@@ -1,0 +1,106 @@
+/* Common controls shared by Bootstrap 3 and 4 themes. */
+.wsr-form {
+    min-width: 0;
+    padding: 10px;
+    text-align: start;
+}
+.wsr-form .alert { scroll-margin-top: 6rem; }
+.wsr-field { margin-bottom: 14px; }
+.wsr-field label, .wsr-field small { display: block; margin: 0 0 4px; }
+.wsr-field small { margin: 5px 0 0; line-height: 1.5; }
+.wsr-form .form-control, .wsr-field input {
+    width: 100%;
+    max-width: 100%;
+    min-height: 40px;
+    margin: 0;
+}
+.wsr-field input[dir="ltr"], .wsr-field input[dir="ltr"]::placeholder { direction: ltr; text-align: left; }
+.wsr-form.form-class .wsr-field input { height: auto; margin: 0; }
+.wsr-captcha { display: block; max-width: 100%; margin: 10px auto 0; border-radius: 5px; }
+.wsr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0;
+}
+.wsr-stacked { flex-direction: column; }
+.wsr-actions button, .wsr-form button, .wsr-modal button {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    min-height: 40px;
+    cursor: pointer;
+}
+.wsr-vote { border: 0; background: transparent; padding: 4px; }
+.wsr-vote img { max-width: 100%; }
+.wsr-modal .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+.wsr-modal .modal-header::before, .wsr-modal .modal-header::after { display: none; }
+.wsr-modal .modal-title { font-size: 1.25em; font-weight: 600; margin: 0; color: inherit; }
+.wsr-modal .modal-header .close {
+    margin: 0;
+    padding: 0;
+    min-width: 40px;
+    color: inherit;
+    opacity: .8;
+    font-size: 26px;
+}
+.wsr-modal .modal-content { text-align: start; overflow-wrap: anywhere; }
+.wsr-modal .modal-footer { text-align: end; }
+.wsr-modal .modal-body { min-width: 0; }
+.wsr-realm { margin-block: 14px 10px; }
+.wsr-realm strong { overflow-wrap: anywhere; }
+.wsr-table { max-width: 100%; overflow-x: auto; }
+.wsr-table .table { margin: 0; color: inherit; }
+.wsr-table .table th, .wsr-table .table td {
+    vertical-align: middle;
+    text-align: start;
+    overflow-wrap: normal;
+}
+.box1 .wsr-table .table-striped > tbody > tr:nth-of-type(odd),
+.wsr-battleforazeroth .media-section .table-striped > tbody > tr:nth-of-type(odd) {
+    background-color: rgba(255, 255, 255, .09);
+}
+.wsr-table img { max-width: 28px; }
+.wsr-table bdi { unicode-bidi: isolate; direction: ltr; }
+.wsr-legion-advance .wsr-modal .table, .wsr-legion-advance .wsr-modal .close { color: inherit; }
+.wsr-battleforazeroth .wsr-modal .modal-content { color: #242424; }
+.wsr-battleforazeroth .wsr-form.form-class { color: #fff; }
+.wsr-battleforazeroth .wsr-stacked button { padding-inline: 16px; }
+.wsr-battleforazeroth .wsr-realm, .wsr-battleforazeroth .media-section .wsr-table { color: #fff; }
+.wsr-advance .mobile-nav-toggle, .wsr-legion-advance .mobile-nav-toggle {
+    min-height: 44px;
+    min-width: 44px;
+    text-align: center;
+}
+.navbar-toggle:focus-visible, .mobile-nav-toggle:focus-visible,
+.wsr-modal :focus-visible, .wsr-actions :focus-visible, .wsr-form :focus-visible, .wsr-table:focus-visible {
+    outline: 3px solid #146bcc;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff;
+}
+nav.navbar.bootsnav .navbar-toggle {
+    min-width: 44px;
+    min-height: 44px;
+    top: 0;
+}
+nav.navbar.bootsnav .navbar-toggle .icon-bar { background-color: currentColor; margin-inline: auto; }
+@media (max-width: 575px) {
+    .wsr-actions button, .wsr-form button, .wsr-modal button { min-height: 44px; }
+    .wsr-field input, .wsr-field select { font-size: 16px; min-height: 44px; }
+    .wsr-modal .wsr-form { padding: 0; }
+    .wsr-modal .modal-body { padding-inline: 12px; }
+    .wsr-form .row { margin-inline: 0; overflow-x: auto; }
+    .wsr-form .row > div { padding-inline: 0; }
+    .wsr-light .main-box > img { max-width: 100%; height: auto; }
+    .wsr-light .nav-tabs .nav-link { flex: 1 1 45%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .wsr-form *, .wsr-modal *, .wsr-actions *, .tab-pane { transition: none !important; }
+}

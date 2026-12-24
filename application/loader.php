@@ -35,6 +35,7 @@ require_once app_path . 'include/database.php';
 require_once app_path . 'include/user.php';
 require_once app_path . 'include/vote.php';
 require_once app_path . 'include/status.php';
+require_once app_path . 'include/PortalPage.php';
 
 $languageName = strtolower(get_config('language'));
 $languageFile = app_path . 'language/' . $languageName . '.php';
@@ -49,6 +50,7 @@ if (is_string($selected) && preg_match('/\A[a-z-]+\z/', $selected)
     && !empty($config['supported_langs'][$selected]) && is_file(app_path . 'language/' . $selected . '.php')) {
     $languageFile = app_path . 'language/' . $selected . '.php';
 }
+$config['language'] = pathinfo($languageFile, PATHINFO_FILENAME);
 require_once $languageFile;
 
 if (!empty(get_config('script_version'))) {

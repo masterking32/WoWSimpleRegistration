@@ -22,6 +22,7 @@ $language['welcome_to'] = '歡迎來到';
 $language['welcome_message'] = '歡迎來到我們的伺服器, 趕快加入我們吧! ';
 $language['get_started'] = '新手上路';
 $language['home'] = '首頁';
+$language['menu'] = '選單';
 $language['about'] = '關於';
 $language['how_to_connect'] = '如何連接';
 $language['register'] = '註冊';

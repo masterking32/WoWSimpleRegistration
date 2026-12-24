@@ -22,6 +22,7 @@ $language['welcome_to'] = 'Välkommen till';
 $language['welcome_message'] = 'Välkommen till vår privata server, gå med nu!';
 $language['get_started'] = 'Kom igång';
 $language['home'] = 'Hem';
+$language['menu'] = 'Meny';
 $language['about'] = 'Om oss';
 $language['how_to_connect'] = 'Hur du ansluter';
 $language['register'] = 'Registrera';

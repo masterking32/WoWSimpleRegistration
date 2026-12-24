@@ -8,7 +8,7 @@
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="<?= h($page->lang) ?>" dir="<?= h($page->direction) ?>">
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -18,28 +18,28 @@
     <meta name="description" content="<?php echo h(get_config("page_title")); ?>">
     <title><?php echo h(get_config("page_title")); ?></title>
     <link rel="stylesheet"
-          href="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/css/bootstrap.min.css">
+          href="<?= h($page->assets) ?>/css/bootstrap.min.css">
     <link rel="stylesheet"
-          href="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/css/bootsnav.css">
+          href="<?= h($page->assets) ?>/css/bootsnav.css">
     <link rel="stylesheet"
-          href="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/css/animate.css">
-    <link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet"
-          integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
+          href="<?= h($page->assets) ?>/css/animate.css">
     <link rel="stylesheet"
-          href="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/css/style.css">
-    <script src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/js/jquery-3.3.1.min.js"></script>
-    <script src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/js/bootstrap.min.js"></script>
-    <script src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/js/bootsnav.js"></script>
-    <script src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/js/popper.min.js"></script>
+          href="<?= h($page->assets) ?>/css/style.css">
+    <script src="<?= h($page->assets) ?>/js/jquery-3.3.1.min.js"></script>
+    <script src="<?= h($page->assets) ?>/js/bootstrap.min.js"></script>
+    <script src="<?= h($page->assets) ?>/js/bootsnav.js"></script>
+    <script src="<?= h($page->assets) ?>/js/popper.min.js"></script>
     <?php echo getCaptchaJS(); ?>
 
     <?php echo(!empty(lang('custom_css')) ? '<style>' . lang('custom_css') . '</style>' : ''); ?>
     <?php echo(!empty(lang('tpl_icecrown_custom_css')) ? '<style>' . lang('tpl_icecrown_custom_css') . '</style>' : ''); ?>
     <script defer src="<?= h(get_config('baseurl')) ?>/template/navigation.js"></script>
+    <link rel="stylesheet" href="<?= h($page->baseUrl) ?>/template/portal.css">
+    <script defer src="<?= h($page->baseUrl) ?>/template/portal.js"></script>
 </head>
-<body>
+<body class="wsr-<?= h($page->theme) ?>">
 <video autoplay muted loop id="myVideo">
-    <source src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/video.mp4"
+    <source src="<?= h($page->assets) ?>/video.mp4"
             type="video/mp4">
 </video>
 <div class="content1">
@@ -49,11 +49,14 @@
 
                 <!-- Start Header Navigation -->
                 <div class="navbar-header">
-                    <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar-menu">
-                        <i class="fa fa-bars"></i>
+                    <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar-menu"
+                            aria-label="<?= h(lang('menu')) ?>" aria-controls="navbar-menu" aria-expanded="false">
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
                     </button>
                     <a class="navbar-brand" href="#brand"><img
-                                src="<?php echo h(get_config("baseurl")); ?>/template/<?php echo h(get_config("template")); ?>/images/wow-logo.png"
+                                src="<?= h($page->assets) ?>/images/wow-logo.png"
                                 class="logo" alt=""></a>
                 </div>
                 <!-- End Header Navigation -->
@@ -63,10 +66,10 @@
                         <li><a href="./index.php"><?php elang('home'); ?></a></li>
                         <li><a href="#register" data-tab-target="register"><?php elang('register'); ?></a></li>
                         <li><a href="#howtoconnect" data-tab-target="howtoconnect"><?php elang('how_to_connect'); ?></a></li>
-                        <?php if (!get_config('disable_online_players')) { ?>
+                        <?php if ($page->showOnline) { ?>
                             <li><a href="#serverstatus" data-tab-target="serverstatus"><?php elang('server_status'); ?></a></li>
                         <?php }
-                        if (!get_config('disable_top_players')) { ?>
+                        if ($page->showRankings) { ?>
                             <li><a href="#topplayers" data-tab-target="topplayers"><?php elang('top_players'); ?></a></li>
                         <?php } ?>
                         <li><a href="#contact" data-tab-target="contact"><?php elang('contact'); ?></a></li>

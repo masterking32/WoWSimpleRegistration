@@ -22,6 +22,7 @@ $language['welcome_to'] = '환영 합니다.';
 $language['welcome_message'] = '서버에 오신 것을 환영합니다. 지금 가입하세요.';
 $language['get_started'] = '시 작 하 기';
 $language['home'] = '홈 화 면';
+$language['menu'] = '메뉴';
 $language['about'] = '서버에 관하여';
 $language['how_to_connect'] = '접 속 방 법';
 $language['register'] = '회 원 가 입';

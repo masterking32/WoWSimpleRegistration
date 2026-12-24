@@ -41,7 +41,8 @@ try {
         require app_path . 'include/confirmation.php';
     } else {
         user::post_handler();
-        require base_path . 'template/' . get_config('template') . '/tpl/main.php';
+        $page = new PortalPage();
+        require base_path . 'template/' . $page->theme . '/tpl/main.php';
     }
 } catch (Throwable $error) {
     ob_clean();
