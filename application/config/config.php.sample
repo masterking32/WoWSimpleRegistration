@@ -202,5 +202,5 @@ $config['realmlists'] = array( // Add your realmlist here
 );
  */
 
-// Script version - Denotes the version of this configuration script.
-$config['script_version'] = '2.0.2';
+// Configuration version. Existing configurations from 2.0.2 remain supported.
+$config['script_version'] = '3.0.0';

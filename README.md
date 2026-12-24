@@ -86,7 +86,7 @@ Here’s how to enable debug mode:
 2. **Online Players Status**: Check who's online on the server, with support for multiple realms.
 3. **Leaderboards**: Display top players based on Playtime, Kills, Honor Points, Arena Points, and Arena Teams across different realms.
 4. **Connection Guide**: Step-by-step ‘How to connect’ page for new players.
-5. **Contact Form**: Accessible ‘Contact us’ page for inquiries and support.
+5. **Contact** links to your email address and Discord server.
 6. **Multiple Themes**: Choose from nine themes, including Midnight and Pandaria.
 7. **Password Management**: Facilities to change (as of April 10, 2019) and recover passwords (as of May 31, 2019).
 8. **Voting** awards points only for verified [TopG](https://topg.org/voting_check) and [Top100Arena](https://www.top100arena.com/help/incentive-voting) callbacks. Set `vote_sites` as in `config.php.sample`, then run `php application/migrate.php` once with `CREATE` and `ALTER` privileges.
@@ -107,6 +107,11 @@ Here’s how to enable debug mode:
     - 🇵🇹 Portuguese
 
 ## 🗒️ Changelog
+
+### 3.0.0 (12/24/2026)
+
+- Requires PHP 8.4.1+. Updated dependencies, account recovery, 2FA and vote verification.
+- Redesigned all seven themes and added Midnight, Pandaria and local wallpapers.
 
 ### 2.0.4 (2/20/2026)
 
@@ -178,27 +183,27 @@ Here’s how to enable debug mode:
 
 ## 🖼️ Screenshots
 
-### Advance Template
+| Light | Midnight | Pandaria |
+|:---:|:---:|:---:|
+| [![Light](screenshots/1.jpg)](screenshots/1.jpg) | [![Midnight](screenshots/midnight.jpg)](screenshots/midnight.jpg) | [![Pandaria](screenshots/pandaria.jpg)](screenshots/pandaria.jpg) |
+| **Advance** | **Battle for Azeroth** | **Icecrown** |
+| [![Advance](screenshots/a-lichking-min.jpg)](screenshots/a-lichking-min.jpg) | [![Battle for Azeroth](screenshots/b1.jpg)](screenshots/b1.jpg) | [![Icecrown](screenshots/i1.jpg)](screenshots/i1.jpg) |
+| **Kael’thas** | **Legion** | **Legion Advance** |
+| [![Kael’thas](screenshots/k1.jpg)](screenshots/k1.jpg) | [![Legion](screenshots/legion.jpg)](screenshots/legion.jpg) | [![Legion Advance](screenshots/legion-advance.jpg)](screenshots/legion-advance.jpg) |
 
-![Advance Template Screenshot](https://raw.githubusercontent.com/masterking32/WoWSimpleRegistration/master/screenshots/a-bfa-min.jpg)
+<details>
+<summary>Mobile and additional screenshots</summary>
 
-### Battle for Azeroth Template
+| Light on mobile | Midnight in Persian | Pandaria on mobile |
+|:---:|:---:|:---:|
+| [![Light on mobile](screenshots/light-mobile.jpg)](screenshots/light-mobile.jpg) | [![Midnight in Persian](screenshots/midnight-mobile.jpg)](screenshots/midnight-mobile.jpg) | [![Pandaria on mobile](screenshots/pandaria-mobile.jpg)](screenshots/pandaria-mobile.jpg) |
 
-![Battle for Azeroth Template Screenshot](https://raw.githubusercontent.com/masterking32/WoWSimpleRegistration/master/screenshots/b1.jpg)
+- **Light** · [Online players](screenshots/2.jpg) · [Connection guide](screenshots/3.jpg) · [Rules](screenshots/4.jpg) · [Rankings](screenshots/5.jpg)
+- **Advance** · [Classic](screenshots/a-vanilla-min.jpg) · [TBC](screenshots/a-tbc-min.jpg) · [Cataclysm](screenshots/a-cata-min.jpg) · [MoP](screenshots/a-mop-min.jpg) · [WoD](screenshots/a-wod-min.jpg) · [Legion](screenshots/a-legion-min.jpg) · [BfA](screenshots/a-bfa-min.jpg)
+- **Icecrown** · [Change password](screenshots/i2.jpg) · [Online players](screenshots/i3.jpg) · [Rules](screenshots/i4.jpg) · [Rankings](screenshots/i5.jpg)
+- **Kael’thas** · [Password recovery](screenshots/k2.jpg) · [Connection guide](screenshots/k3.jpg) · [Online players](screenshots/k4.jpg) · [Contact](screenshots/k5.jpg) · [Playtime](screenshots/k6.jpg)
 
-### Light Template
-
-![Light Template Register Page Screenshot](https://raw.githubusercontent.com/masterking32/WoWSimpleRegistration/master/screenshots/1.jpg)
-
-### IceCrown Template
-
-![IceCrown Template Home Page Screenshot](https://raw.githubusercontent.com/masterking32/WoWSimpleRegistration/master/screenshots/i1.jpg)
-
-### Kael'thas Template
-
-![Kael'thas Template Home Page Screenshot](https://raw.githubusercontent.com/masterking32/WoWSimpleRegistration/master/screenshots/k1.jpg)
-
-Looking for more visuals? [Browse additional screenshots here.](https://github.com/masterking32/WoWSimpleRegistration/tree/master/screenshots)
+</details>
 
 ## ⬇️ Credits
 

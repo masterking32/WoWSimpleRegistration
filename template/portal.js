@@ -17,7 +17,8 @@
     const tabs = Array.from(nav.querySelectorAll('[role="tab"]'));
     const activeTab = () => tabs.find(tab => tab.getAttribute('aria-selected') === 'true');
     const panelFor = tab => document.getElementById(tab.getAttribute('aria-controls'));
-    const mobile = () => menu.offsetWidth > 0;
+    const bar = nav.parentElement;
+    const mobile = () => bar.classList.contains('compact');
     const setMenu = open => {
         menu.setAttribute('aria-expanded', String(open));
         nav.classList.toggle('is-open', open);
@@ -38,11 +39,25 @@
 
     document.body.classList.add('interactive');
     const syncNavigation = () => {
-        const vertical = mobile() || getComputedStyle(nav).flexDirection === 'column';
-        nav.setAttribute('aria-orientation', vertical ? 'vertical' : 'horizontal');
-        if (!mobile()) setMenu(false);
+        // Measure the actual translated tabs once the font and optional items are known.
+        const focusedTab = nav.contains(document.activeElement);
+        const focusedMenu = document.activeElement === menu;
+        const small = window.matchMedia('(max-width: 990px)').matches;
+        bar.classList.toggle('compact', small);
+        const sidebar = getComputedStyle(nav).flexDirection === 'column';
+        if (!small && !sidebar && tabs.at(-1).offsetTop !== tabs[0].offsetTop) {
+            bar.classList.add('compact');
+        }
+        nav.setAttribute('aria-orientation', mobile() || sidebar ? 'vertical' : 'horizontal');
+        if (!mobile()) {
+            setMenu(false);
+            if (focusedMenu) activeTab().focus();
+        } else if (focusedTab && !nav.classList.contains('is-open')) {
+            menu.focus();
+        }
     };
     syncNavigation();
+    document.fonts.ready.then(syncNavigation);
     window.addEventListener('resize', syncNavigation);
     const feedback = document.querySelector('.wsr-form .alert');
     // Keep existing theme links to account, connection and status pages usable.

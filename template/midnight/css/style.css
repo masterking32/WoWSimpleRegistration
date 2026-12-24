@@ -127,8 +127,8 @@ h1 { font-weight: normal; text-shadow: 0 2px 6px #0b071f; }
     .wordmark { font-size: clamp(1.8rem, 8vw, 2.5rem); margin-bottom: 0; }
     .wordmark::after { margin-top: 8px; }
     .realm-meta { justify-content: center; }
-    .art-controls { left: auto; right: 0; gap: 1px; border-radius: 24px; background: #09051ecc; }
+    .art-controls { left: auto; right: 0; border-radius: 24px; background: #09051ecc; }
     .art-controls button, .realm .copy { min-height: 44px; width: 44px; }
-    .panel { padding-block: 48px 18px; }
+    .panel { padding-block: 48px 26px; }
     .panel::before { width: min(85%, 264px); }
 }

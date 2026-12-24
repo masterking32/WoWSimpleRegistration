@@ -14,19 +14,20 @@ if (!defined('app_path')) {
 <html lang="<?= h($page->lang) ?>" dir="<?= h($page->direction) ?>">
 <head>
     <meta charset="utf-8">
+    <meta name="generator" content="<?= h(PortalPage::GENERATOR) ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="<?= h($skin['color']) ?>">
     <title><?= h(get_config('page_title')) ?></title>
-    <link rel="stylesheet" href="<?= h($page->baseUrl) ?>/template/portal.css">
+    <link rel="stylesheet" href="<?= h($page->baseUrl) ?>/template/portal.css?v=<?= PortalPage::VERSION ?>">
     <?php if ($page->theme !== 'light'): ?>
-        <link rel="stylesheet" href="<?= h($page->baseUrl) ?>/template/expansion.css">
+        <link rel="stylesheet" href="<?= h($page->baseUrl) ?>/template/expansion.css?v=<?= PortalPage::VERSION ?>">
     <?php endif; ?>
-    <link rel="stylesheet" href="<?= h($page->assets) ?>/<?= h($skin['css'] ?? 'css/style.css') ?>">
+    <link rel="stylesheet" href="<?= h($page->assets) ?>/<?= h($skin['css'] ?? 'css/style.css') ?>?v=<?= PortalPage::VERSION ?>">
     <?php foreach (['custom_css', 'tpl_' . $page->theme . '_custom_css'] as $style): ?>
         <?php if (lang($style) !== ''): ?><style><?= lang($style) ?></style><?php endif; ?>
     <?php endforeach; ?>
     <?= getCaptchaJS() ?>
-    <script defer src="<?= h($page->baseUrl) ?>/template/portal.js"></script>
+    <script defer src="<?= h($page->baseUrl) ?>/template/portal.js?v=<?= PortalPage::VERSION ?>"></script>
 </head>
 <body class="wsr-<?= h($page->theme) ?>" data-show="<?= h(lang('show_password')) ?>" data-hide="<?= h(lang('hide_password')) ?>"
       data-copied="<?= h(lang('copied')) ?>" data-copy-error="<?= h(lang('copy_error')) ?>">

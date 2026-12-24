@@ -7,6 +7,9 @@
 
 ini_set('display_errors', '0');
 ini_set('zend.exception_ignore_args', '1');
+define('app_path', __DIR__ . '/application/');
+require app_path . 'include/security.php';
+Security::sendPlatformHeaders();
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
 
@@ -16,12 +19,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
     exit;
 }
 
-define('app_path', __DIR__ . '/application/');
 try {
     require app_path . 'vendor/autoload.php';
     require app_path . 'config/config.php';
     require app_path . 'include/functions.php';
-    require app_path . 'include/security.php';
     require app_path . 'include/database.php';
     require app_path . 'include/vote.php';
 

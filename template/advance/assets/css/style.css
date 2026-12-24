@@ -10,7 +10,7 @@
     --radius: 6px;
 }
 .masthead { border-bottom: 1px solid var(--trim); }
-.brand img { width: 126px; }
+.brand img { width: min(126px, 30vw); }
 .panel, dialog {
     color-scheme: light;
     --ink: #1e324b;

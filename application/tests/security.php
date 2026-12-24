@@ -107,12 +107,24 @@ $_POST = ['submit' => 'changepass', 'username' => 'newuser', 'old_password' => '
     'password' => 'Next1234', 'repassword' => 'Next1234'];
 check(user::normal_changepass() && !AccountAction::open('reset', $token), 'Password change revokes pending link');
 
-foreach (['legacy' => false, 'srp' => true, 'cmangos' => true] as $name => $srp) {
-    $config['server_core'] = $name === 'cmangos' ? 5 : 0;
+$client = $_SERVER['REMOTE_ADDR'];
+foreach ($coreCases as $name => [$core, $srp]) {
+    // Use independent test clients so core coverage does not consume one IP's quota.
+    $_SERVER['REMOTE_ADDR'] = '192.0.2.' . (100 + $core);
+    $config['server_core'] = $core;
     $config['srp6_support'] = $srp;
     require app_path . 'include/core_handler.php';
     testRecovery(user::get_user_by_username($name));
+    if ($core === 5) {
+        $cmangos = user::get_user_by_username($name);
+        $pending = AccountAction::issue($cmangos, 'enroll');
+        check($pending && AccountAction::open('enroll', $pending), 'CMaNGOS enrollment');
+        $db->update('account', ['token' => 'enabled'], ['id' => $cmangos['id']]);
+        check(AccountAction::page('enroll') === 'invalid'
+            && AccountAction::issue(user::get_user_by_username($name), 'enroll') === null, 'Preserve CMaNGOS authenticator');
+    }
 }
+$_SERVER['REMOTE_ADDR'] = $client;
 
 $config['server_core'] = 0;
 require app_path . 'include/core_handler.php';

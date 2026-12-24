@@ -32,6 +32,13 @@ final class Security
 {
     public const TTL = 900;
 
+    public static function sendPlatformHeaders(): void
+    {
+        header_remove('X-Powered-By');
+        header('X-Powered-Framework: MasterkinG-Framework');
+        header('X-Powered-CMS: MasterkinG-CMS');
+    }
+
     public static function cookieOptions(): array
     {
         $base = parse_url(get_config('baseurl'));
@@ -58,7 +65,7 @@ final class Security
         if (session_status() !== PHP_SESSION_ACTIVE) {
             throw new RuntimeException('Session unavailable');
         }
-        header_remove('X-Powered-By');
+        self::sendPlatformHeaders();
         header('Cache-Control: no-store');
         header('Referrer-Policy: no-referrer');
         header('X-Content-Type-Options: nosniff');

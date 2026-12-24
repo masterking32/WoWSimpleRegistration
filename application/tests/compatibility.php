@@ -66,7 +66,7 @@ $id = $port ? 'INT AUTO_INCREMENT PRIMARY KEY' : 'INTEGER PRIMARY KEY';
 $db->executeStatement("CREATE TEMPORARY TABLE account (
     id $id, username VARCHAR(32) UNIQUE, email VARCHAR(255), expansion INT,
     sha_pass_hash VARCHAR(64), salt BLOB, verifier BLOB, s BLOB, v BLOB, sessionkey BLOB,
-    battlenet_account INT, battlenet_index INT, restore_key VARCHAR(255), votePoints INT DEFAULT 0, totp_secret BLOB
+    battlenet_account INT, battlenet_index INT, restore_key VARCHAR(255), votePoints INT DEFAULT 0, totp_secret BLOB, token TEXT
 )");
 $db->executeStatement("CREATE TEMPORARY TABLE battlenet_accounts (
     id $id, email VARCHAR(255) UNIQUE, srp_version INT, salt BLOB, verifier BLOB,
@@ -75,8 +75,12 @@ $db->executeStatement("CREATE TEMPORARY TABLE battlenet_accounts (
 
 // Account handlers write their feedback directly to the response.
 ob_start();
-foreach (['legacy' => false, 'srp' => true, 'cmangos' => true] as $name => $srp) {
-    $config['server_core'] = $name === 'cmangos' ? 5 : 0;
+$coreCases = [
+    'legacy' => [0, false], 'srp' => [0, true], 'azerothcore' => [1, true],
+    'ashamane' => [2, true], 'skyfire' => [3, false], 'oregon' => [4, false], 'cmangos' => [5, true],
+];
+foreach ($coreCases as $name => [$core, $srp]) {
+    $config['server_core'] = $core;
     $config['srp6_support'] = $srp;
     require app_path . 'include/core_handler.php';
     $_POST = [

@@ -73,5 +73,8 @@ jobs:
           curl -fsSI -b "$sessions/cookies" "$url" -o "$sessions/headers"
           grep -qi '^Cache-Control: no-store' "$sessions/headers"
           grep -qi '^X-Frame-Options: DENY' "$sessions/headers"
+          grep -Fq '<meta name="generator" content="MasterkinG32.CoM">' "$sessions/page"
+          grep -iFq 'X-Powered-Framework: MasterkinG-Framework' "$sessions/headers"
+          grep -iFq 'X-Powered-CMS: MasterkinG-CMS' "$sessions/headers"
           sha256sum --check "$sessions/checksums"
           test "$(find "$sessions" -name 'sess_*' | wc -l)" -eq 1

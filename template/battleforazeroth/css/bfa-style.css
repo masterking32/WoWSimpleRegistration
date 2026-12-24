@@ -60,9 +60,7 @@ h1 { font-size: 1.95rem; }
         padding-block: 34px 20px;
     }
     .panels { width: min(474px, 85%); }
-    .panel { padding-block: 27px 15px; }
-    #wsr-register { row-gap: 12px; }
-    #nav-register > .wsr-actions { margin-top: 12px; padding-top: 8px; }
+    .panel { padding-block: 30px 24px; }
     .realm {
         display: flex;
         align-self: stretch;

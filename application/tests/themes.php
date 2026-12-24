@@ -65,7 +65,8 @@ function checkThemeArtwork(array $templates): void
         }
         foreach ($images as $url) {
             check(str_starts_with($url, $page->baseUrl . '/template/'), "$theme loads local artwork and UI assets");
-            check(is_file(base_path . substr($url, strlen($page->baseUrl) + 1)), "$theme missing asset $url");
+            $assetPath = explode('?', substr($url, strlen($page->baseUrl) + 1), 2)[0];
+            check(is_file(base_path . $assetPath), "$theme missing asset $url");
         }
         $animated = in_array($theme, ['icecrown', 'kaelthas', 'legion', 'legion-advance'], true);
         check(($doc->querySelector('video[preload="none"]:not([src]):not([autoplay])') !== null) === $animated, "$theme optional video");

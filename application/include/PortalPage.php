@@ -7,6 +7,9 @@
 
 final readonly class PortalPage
 {
+    public const VERSION = '3.0.0';
+    public const GENERATOR = 'MasterkinG32.CoM';
+
     private const LANGUAGES = [
         'english' => 'en', 'persian' => 'fa', 'italian' => 'it', 'chinese-simplified' => 'zh-Hans',
         'chinese-traditional' => 'zh-Hant', 'swedish' => 'sv', 'french' => 'fr', 'german' => 'de',

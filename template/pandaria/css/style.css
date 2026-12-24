@@ -168,7 +168,7 @@ footer {
     .wordmark::after { margin-top: 6px; }
     .landscape, .scene::before { height: max(264px, min(65vw, 326px)); mask-image: none; }
     .scene::before { background: linear-gradient(transparent 25%, #03251ed9 66%, #072e24); }
-    .art-controls { left: 10px; background: #0c3028d1; gap: 0; }
+    .art-controls { left: 10px; background: #0c3028d1; }
     .art-controls button { border: 0; background: none; }
     .panels { border-top: 4px double var(--trim); }
 }

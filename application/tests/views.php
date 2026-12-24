@@ -11,9 +11,22 @@ if (PHP_SAPI !== 'cli' || !defined('app_path')) {
     exit;
 }
 
+function checkGenerator(Dom\HTMLDocument $doc): void
+{
+    $tags = $doc->querySelectorAll('head meta[name="generator"]');
+    check(count($tags) === 1 && $tags[0]->getAttribute('content') === 'MasterkinG32.CoM', 'Generator metadata');
+}
+
 function checkPortal(string $html, PortalPage $page, bool $bnet): void
 {
     $doc = Dom\HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
+    checkGenerator($doc);
+    foreach ($doc->querySelectorAll('head link[rel="stylesheet"], head script[defer][src]') as $asset) {
+        $url = $asset->getAttribute('href') ?? $asset->getAttribute('src');
+        if (str_starts_with($url, $page->baseUrl . '/template/')) {
+            check(str_ends_with($url, '?v=' . PortalPage::VERSION), 'Versioned theme assets');
+        }
+    }
     $theme = $page->theme;
     $dir = $page->locale === 'persian' ? 'rtl' : 'ltr';
     check($doc->documentElement->getAttribute('dir') === $dir && $page->lang !== 'und'
@@ -68,6 +81,7 @@ function checkConfirmationViews(PortalPage $page): void
             ob_start();
             require app_path . 'include/confirmation.php';
             $doc = Dom\HTMLDocument::createFromString(ob_get_clean(), LIBXML_NOERROR, 'UTF-8');
+            checkGenerator($doc);
             $root = $doc->documentElement;
             check($root->getAttribute('lang') === $page->lang && $root->getAttribute('dir') === $page->direction,
                 "$purpose $stage language and direction");

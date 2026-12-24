@@ -22,7 +22,11 @@ final class AccountAction
                 return null;
             }
         } elseif ($purpose === 'enroll' && get_config('2fa_support')) {
-            foreach (['totp_secret', 'token_key', 'authenticator', 'totp_key'] as $field) {
+            $fields = ['totp_secret', 'token_key', 'authenticator', 'totp_key'];
+            if (get_config('server_core') == 5) {
+                $fields[] = 'token';
+            }
+            foreach ($fields as $field) {
                 if (!empty($account[$field]) || !empty($linked[$field])) {
                     return null;
                 }

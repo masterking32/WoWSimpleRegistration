@@ -3,7 +3,6 @@
  * @author Amin Mahmoudi (MasterkinG)
  * @copyright    Copyright (c) 2019 - 2027, MasterkinG32. (https://masterking32.com)
  * @link    https://masterking32.com
- * @Description : It's not masterking32 framework !
  **/
 
 define('base_path', dirname(__DIR__) . '/');

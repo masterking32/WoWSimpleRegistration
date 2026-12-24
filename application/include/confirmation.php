@@ -17,6 +17,7 @@ $title = lang($purpose === 'reset' ? 'restore_account_password' : 'two_factor_au
 <html lang="<?= h($lang) ?>" dir="<?= $lang === 'fa' ? 'rtl' : 'ltr' ?>">
 <head>
     <meta charset="utf-8">
+    <meta name="generator" content="<?= h(PortalPage::GENERATOR) ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= h($title) ?></title>
     <style>
