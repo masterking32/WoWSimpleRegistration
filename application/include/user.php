@@ -12,6 +12,12 @@ class user
     public const USERNAME_PATTERN = '[a-zA-Z0-9_\-]{2,16}';
     public const MIN_PASSWORD_LENGTH = 8;
     public static $captcha;
+    private static ?string $captchaImage = null;
+
+    public static function captchaImage(): string
+    {
+        return self::$captchaImage ??= self::$captcha->inline();
+    }
 
     public static function post_handler(): void
     {
@@ -34,6 +40,7 @@ class user
             }
         }
         if (get_config('captcha_type') == 0) {
+            self::$captchaImage = null;
             self::$captcha = new CaptchaBuilder();
             self::$captcha->build();
             $_SESSION['captcha'] = self::$captcha->getPhrase();

@@ -40,8 +40,38 @@ jobs:
       - run: composer --working-dir=application install --no-interaction --prefer-dist --no-progress
       - run: composer --working-dir=application check-platform-reqs
       - run: composer --working-dir=application audit --locked
-      - run: php application/tests/compatibility.php
-      - run: php application/tests/compatibility.php persian bnet
+      - run: node --check template/portal.js
+      - name: Test every language and theme on SQLite
+        run: |
+          for file in application/language/*.php; do
+            locale=$(basename "$file" .php)
+            php application/tests/compatibility.php "$locale" standard
+            php application/tests/compatibility.php "$locale" bnet
+          done
+      - name: Test both account modes on MySQL
+        run: |
+          php application/tests/compatibility.php english standard
+          php application/tests/compatibility.php persian bnet
         env:
           TEST_MYSQL_PORT: ${{ job.services.mysql.ports[3306] }}
           TEST_MYSQL_PASSWORD: test_only
+
+      - name: Check HTTP headers and preserve the current CAPTCHA on HEAD
+        run: |
+          test ! -e application/config/config.php
+          cp application/config/config.php.sample application/config/config.php
+          echo '$config["disable_top_players"] = $config["disable_online_players"] = true;' >> application/config/config.php
+          sessions=$(mktemp -d)
+          php -d session.save_path="$sessions" -S 127.0.0.1:8080 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          url=http://127.0.0.1:8080/index.php
+          curl -fsS --retry 5 --retry-connrefused -c "$sessions/cookies" "$url" -o "$sessions/page"
+          grep -q 'wsr-captcha' "$sessions/page"
+          grep -q 'captcha|' "$sessions"/sess_*
+          sha256sum "$sessions"/sess_* > "$sessions/checksums"
+          curl -fsSI -b "$sessions/cookies" "$url" -o "$sessions/headers"
+          grep -qi '^Cache-Control: no-store' "$sessions/headers"
+          grep -qi '^X-Frame-Options: DENY' "$sessions/headers"
+          sha256sum --check "$sessions/checksums"
+          test "$(find "$sessions" -name 'sess_*' | wc -l)" -eq 1

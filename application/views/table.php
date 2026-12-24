@@ -31,11 +31,19 @@ if (!$rows) {
                         <th scope="row"><bdi><?= h($row['name']) ?></bdi></th>
                     <?php elseif ($column === 'race' || $column === 'class'):
                         $icon = (int) $row[$column] . ($column === 'race' ? '-' . (int) $row['gender'] : '');
+                        $iconPath = "/images/$column/$icon.gif";
+                        $playerIcons[$iconPath] ??= is_file($imageRoot . $iconPath);
                         ?>
-                        <td><img src="<?= h($imageBase . '/images/' . $column . '/' . $icon . '.gif') ?>"
-                                 alt="<?= h(lang($column) . ' ' . (int) $row[$column]) ?>"></td>
+                        <td>
+                            <?php if ($playerIcons[$iconPath]): ?>
+                                <img src="<?= h($imageBase . $iconPath) ?>" loading="lazy"
+                                     alt="<?= h(lang($column) . ' ' . (int) $row[$column]) ?>">
+                            <?php else: ?>
+                                <bdi><?= (int) $row[$column] ?></bdi>
+                            <?php endif; ?>
+                        </td>
                     <?php elseif ($column === 'gold'): ?>
-                        <td><?= intdiv((int) $row['money'], 10000) ?> <img src="<?= h($imageBase) ?>/images/goldcoin.png" alt=""></td>
+                        <td><?= intdiv((int) $row['money'], 10000) ?> <img src="<?= h($imageBase) ?>/images/goldcoin.png" loading="lazy" alt=""></td>
                     <?php else: ?>
                         <td><bdi><?= h(match ($column) {
                             'rank' => $rank + 1,

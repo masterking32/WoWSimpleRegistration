@@ -330,7 +330,7 @@ function GetCaptchaHTML(bool $bootstrap = true, string $id = 'captcha'): string
     $class = $bootstrap ? 'form-control' : '';
     return '<div class="wsr-field"><label for="' . h($id) . '">' . h(lang('captcha')) . '</label>'
         . '<input id="' . h($id) . '" class="' . $class . '" name="captcha" type="text" required autocomplete="off" dir="ltr">'
-        . '<img class="wsr-captcha" alt="' . h(lang('captcha')) . '" src="' . user::$captcha->inline() . '"></div>';
+        . '<img class="wsr-captcha" alt="' . h(lang('captcha')) . '" src="' . user::captchaImage() . '"></div>';
 }
 
 // Its from TrinityCore/account-creator

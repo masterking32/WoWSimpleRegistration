@@ -129,7 +129,10 @@ foreach ([-1, 0, 1, 2] as $version) {
 $_POST = [];
 $config['captcha_type'] = 0;
 user::post_handler();
-check(str_contains(GetCaptchaHTML(), 'data:image/'), 'Image CAPTCHA');
+$image = GetCaptchaHTML();
+check(str_contains($image, 'data:image/') && GetCaptchaHTML() === $image, 'Use one image CAPTCHA across forms');
+user::post_handler();
+check(GetCaptchaHTML() !== $image, 'Refresh the image with the next challenge');
 $_POST['captcha'] = $_SESSION['captcha'];
 check(captcha_validation() && !captcha_validation(), 'Consume image CAPTCHA once');
 foreach ([1 => 'h-captcha', 2 => 'g-recaptcha', 3 => 'cf-turnstile'] as $type => $widget) {
@@ -162,7 +165,7 @@ if (!$port) {
         money INT, totalKills INT, honorLevel INT, honor INT, online INT, deleteDate INT
     )');
     $second->executeStatement("INSERT INTO characters VALUES
-        (1, 'SecondRealm', 1, 1, 1, 1, 0, 0, 0, 20, 1, 1, NULL),
+        (1, 'SecondRealm', 998, 999, 1, 1, 0, 0, 0, 20, 1, 1, NULL),
         (2, 'DeletedHero', 1, 1, 1, 99, 99, 99999, 30, 99, 10, 1, 123)");
     $config['realmlists'][2] = ['realmid' => 2, 'realmname' => 'Other Realm'];
     $config['expansion'] = 7;
@@ -207,6 +210,7 @@ foreach ($templates as $path) {
     check(str_contains($html, 'Orphans') && str_contains($html, 'Rangers'), "$path includes teams without captains");
     if (!$port) {
         check(str_contains($html, 'SecondRealm') && !str_contains($html, 'DeletedHero'), "$path filters deleted characters");
+        check(str_contains($html, '<bdi>998</bdi>') && str_contains($html, '<bdi>999</bdi>'), "$path fallback for missing icons");
         check(str_contains($html, lang('no_rankings')), "$path empty leaderboard");
     }
     foreach (['name="email"', 'Hero', 'Load Time:', '</html>', $config['battlenet_support'] ? 'cf-turnstile' : 'data:image/'] as $expected) {
@@ -214,9 +218,10 @@ foreach ($templates as $path) {
     }
 }
 
+checkConfirmationViews($page);
 checkOptionalViews($templates);
 require __DIR__ . '/light.php';
 require __DIR__ . '/themes.php';
 require __DIR__ . '/security.php';
 require __DIR__ . '/core.php';
-echo 'PHP ', PHP_VERSION, ' / ', $port ? 'MySQL' : 'SQLite', ' / ', $locale, ' / ', count($templates), " themes, security and core checks passed\n";
+echo 'PHP ', PHP_VERSION, ' / ', $port ? 'MySQL' : 'SQLite', ' / ', $locale, ' / ', ($argv[2] ?? 'standard'), ' / ', count($templates), " themes, security and core checks passed\n";

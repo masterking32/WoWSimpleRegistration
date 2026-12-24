@@ -52,9 +52,9 @@ Use PHP 8.4.1 or later with these extensions:
    composer install
    ```
 
-6. Navigate to the `application/config/` directory and rename the file `config.php.sample` to `config.php`.
+6. In `application/config/`, copy `config.php.sample` to `config.php`. Keep your existing `config.php` when upgrading.
 
-7. Edit the newly renamed `config.php` file, inserting your server details. Note that if using the "Image Captcha" feature, PHP's GD2 module must be enabled.
+7. Edit `config.php` with your server details. Image CAPTCHA requires PHP GD.
 
 8. Use HTTPS for `baseurl` outside localhost. The first form submission creates `wsr_limits` and `wsr_tokens` in the auth database. If `CREATE` is restricted, import `application/security.sql` once.
 

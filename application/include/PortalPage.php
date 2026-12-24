@@ -30,6 +30,11 @@ final readonly class PortalPage
     public string $feedbackForm;
     public array $values;
 
+    public static function languageTag(string $locale): string
+    {
+        return self::LANGUAGES[$locale] ?? 'und';
+    }
+
     public function __construct()
     {
         global $error_error, $success_msg;
@@ -37,7 +42,7 @@ final readonly class PortalPage
         $this->baseUrl = rtrim(get_config('baseurl'), '/');
         $this->assets = $this->baseUrl . '/template/' . $this->theme;
         $this->locale = get_config('language');
-        $this->lang = self::LANGUAGES[$this->locale] ?? 'und';
+        $this->lang = self::languageTag($this->locale);
         $this->direction = $this->lang === 'fa' ? 'rtl' : 'ltr';
         $this->languages = get_config('supported_langs') ?: [];
         $this->showOnline = !get_config('disable_online_players');

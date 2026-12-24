@@ -11,6 +11,8 @@ if (!defined('app_path')) {
 }
 
 $imageBase = $skin['imageBase'] ?? $page->assets;
+$imageRoot = base_path . substr($imageBase, strlen($page->baseUrl) + 1);
+$playerIcons = [];
 $wallpapers = $page->wallpapers($skin['collection'] ?? null);
 $video = null;
 if (in_array(get_config('wallpaper'), ['', false], true)) {

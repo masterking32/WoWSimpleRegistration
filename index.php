@@ -28,6 +28,10 @@ try {
             http_response_code(404);
             exit;
         }
+        header("Content-Security-Policy: default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; style-src 'unsafe-inline'; img-src data:");
+        if ($method === 'HEAD') {
+            return;
+        }
         if (isset($_GET['token'])) {
             $valid = $method === 'GET' && is_string($_GET['token']) && AccountAction::open($purpose, $_GET['token']);
             if ($valid) {
@@ -39,7 +43,8 @@ try {
             $stage = AccountAction::page($purpose);
         }
         require app_path . 'include/confirmation.php';
-    } else {
+    } elseif ($method !== 'HEAD') {
+        // A metadata request must not replace the challenge in an open form.
         user::post_handler();
         $page = new PortalPage();
         require base_path . 'template/' . $page->theme . '/tpl/main.php';

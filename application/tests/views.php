@@ -16,7 +16,8 @@ function checkPortal(string $html, PortalPage $page, bool $bnet): void
     $doc = Dom\HTMLDocument::createFromString($html, LIBXML_NOERROR, 'UTF-8');
     $theme = $page->theme;
     $dir = $page->locale === 'persian' ? 'rtl' : 'ltr';
-    check($doc->documentElement->getAttribute('dir') === $dir && $page->lang !== 'und', "$theme document language");
+    check($doc->documentElement->getAttribute('dir') === $dir && $page->lang !== 'und'
+        && $doc->documentElement->getAttribute('lang') === $page->lang, "$theme document language");
     check($doc->querySelector('#langchange option[selected]')?->getAttribute('value') === $page->locale, "$theme current language");
     $playerIcons = $doc->querySelectorAll('.wsr-table img');
     check(count($playerIcons) > 0, "$theme player icons");
@@ -56,6 +57,42 @@ function checkPortal(string $html, PortalPage $page, bool $bnet): void
     check($doc->querySelector('#wsr-vote [name="account"]')?->getAttribute('type') === ($bnet ? 'email' : 'text'), "$theme vote identity");
     check($doc->querySelector('#wsr-vote [name="siteid"]')?->getAttribute('value') === '1', "$theme vote submit");
     check(isset($ids['realm-1-gold']) === in_array($theme, ['advance', 'legion-advance'], true), "$theme gold rankings");
+}
+
+function checkConfirmationViews(PortalPage $page): void
+{
+    $session = $_SESSION;
+    $_SESSION['action'] = ['nonce' => 'example', 'image' => 'encoded-image'];
+    foreach (['reset' => ['reset', 'invalid', 'done'], 'enroll' => ['authenticate', 'verify', 'invalid', 'done']] as $purpose => $stages) {
+        foreach ($stages as $stage) {
+            ob_start();
+            require app_path . 'include/confirmation.php';
+            $doc = Dom\HTMLDocument::createFromString(ob_get_clean(), LIBXML_NOERROR, 'UTF-8');
+            $root = $doc->documentElement;
+            check($root->getAttribute('lang') === $page->lang && $root->getAttribute('dir') === $page->direction,
+                "$purpose $stage language and direction");
+            $form = $doc->querySelector('form');
+            if ($stage === 'invalid' || $stage === 'done') {
+                check(!$form && !$doc->querySelector('img'), "$purpose $stage hides form and QR");
+                continue;
+            }
+            check($form?->getAttribute('action') === "?action=$purpose"
+                && $form->querySelector('[name=csrf]')?->getAttribute('value') === $_SESSION['csrf']
+                && $form->querySelector('[name=stage]')?->getAttribute('value') === $stage
+                && $form->querySelector('[name=flow]')?->getAttribute('value') === 'example', "$stage form binding");
+            check((bool) $form->querySelector('img') === ($stage === 'verify'), "$stage QR visibility");
+            if ($stage === 'reset') {
+                $inputs = $form->querySelectorAll('input[autocomplete="new-password"][aria-describedby="password-limits"]');
+                check(count($inputs) === 2 && $doc->getElementById('password-limits')?->textContent
+                    === sprintf(lang('passwords_length'), user::passwordByteLimit()), 'Reset password hint');
+                foreach ($inputs as $input) {
+                    check((int) $input->getAttribute('minlength') === user::MIN_PASSWORD_LENGTH
+                        && (int) $input->getAttribute('maxlength') === user::passwordByteLimit(), 'Reset password limits');
+                }
+            }
+        }
+    }
+    $_SESSION = $session;
 }
 
 function checkOptionalViews(array $templates): void

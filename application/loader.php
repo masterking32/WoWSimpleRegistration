@@ -42,6 +42,7 @@ $languageFile = app_path . 'language/' . $languageName . '.php';
 $language = [];
 
 if (!preg_match('/^([a-z-]+)$/i', $languageName) || !file_exists($languageFile)) {
+    http_response_code(500);
     exit('Language is not valid!');
 }
 
@@ -53,12 +54,8 @@ if (is_string($selected) && preg_match('/\A[a-z-]+\z/', $selected)
 $config['language'] = pathinfo($languageFile, PATHINFO_FILENAME);
 require_once $languageFile;
 
-if (!empty(get_config('script_version'))) {
-    /* @TODO Add online version check! */
-    if (version_compare(get_config('script_version'), '2.0.2', '<')) {
-        exit('Use last version of config.php file.');
-    }
-} else {
+if (!get_config('script_version') || version_compare(get_config('script_version'), '2.0.2', '<')) {
+    http_response_code(500);
     exit('Use last version of config.php file.');
 }
 
