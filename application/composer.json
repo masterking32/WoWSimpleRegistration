@@ -1,12 +1,29 @@
 {
   "require": {
-    "voku/anti-xss": "^4.1",
-    "phpunit/php-timer": "^7.0",
-    "rmccue/requests": "^2.0",
-    "phpmailer/phpmailer": "^6.9",
-    "gregwar/captcha": "^1.2",
-    "phpgangsta/googleauthenticator": "dev-master",
-    "doctrine/dbal": "^4.2",
-    "ext-gmp": "*"
+    "php": "^8.4.1",
+    "ext-curl": "*",
+    "ext-fileinfo": "*",
+    "ext-gd": "*",
+    "ext-gmp": "*",
+    "ext-mbstring": "*",
+    "ext-openssl": "*",
+    "ext-pdo_mysql": "*",
+    "bacon/bacon-qr-code": "^3.1",
+    "doctrine/dbal": "^4.6",
+    "gregwar/captcha": "^2.1",
+    "phpmailer/phpmailer": "^7.5",
+    "phpunit/php-timer": "^9.0",
+    "pragmarx/google2fa": "^9.1",
+    "voku/anti-xss": "^4.2"
+  },
+  "suggest": {
+    "ext-soap": "Required for SOAP registration and two-factor authentication."
+  },
+  "config": {
+    "platform": {
+      "php": "8.4.1"
+    },
+    "platform-check": true,
+    "sort-packages": true
   }
 }

@@ -72,7 +72,7 @@ class vote
             ->where('id = :id')
             ->setParameter('id', $acc_data['id']);
 
-        $queryBuilder->executeQuery();
+        $queryBuilder->executeStatement();
 
         header('location: ' . $vote_sites[$siteID]['site_url']);
         exit();
@@ -120,8 +120,8 @@ class vote
 
     public static function setup_vote_table()
     {
-        database::$auth->executeQuery("ALTER TABLE `account` ADD COLUMN `votePoints` varchar(255) NULL DEFAULT '0';");
-        database::$auth->executeQuery("
+        database::$auth->executeStatement("ALTER TABLE `account` ADD COLUMN `votePoints` varchar(255) NULL DEFAULT '0';");
+        database::$auth->executeStatement("
             CREATE TABLE `votes` (
                 `id` bigint(255) NOT NULL AUTO_INCREMENT,
                 `ip` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,

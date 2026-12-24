@@ -20,12 +20,12 @@ Supported Cores:
 
 ## 🖱️ Prerequisites
 
-Ensure PHP version 8.0 or higher is installed and the following extensions are enabled:
+Use PHP 8.4.1 or later with these extensions:
 
+- [cURL](https://www.php.net/manual/en/book.curl.php), [Fileinfo](https://www.php.net/manual/en/book.fileinfo.php) and [OpenSSL](https://www.php.net/manual/en/book.openssl.php)
 - [GMP Extension](https://www.php.net/manual/en/book.gmp.php)
 - [GD Extension](https://www.php.net/manual/en/book.image.php)
-- [ZIP Extension](https://www.php.net/manual/en/book.zip.php)
-- [Soap Extension](https://www.php.net/manual/en/book.soap.php)
+- [SOAP Extension](https://www.php.net/manual/en/book.soap.php) for SOAP registration or 2FA
 - [Mbstring Extension](https://www.php.net/manual/en/book.mbstring.php)
 - [PDO Extension](https://www.php.net/manual/en/book.pdo.php)
 - [PDO-MySQL Extension](https://www.php.net/manual/en/ref.pdo-mysql.php)

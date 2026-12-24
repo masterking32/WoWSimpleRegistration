@@ -27,17 +27,8 @@ if (!get_config('disable_changepassword') && get_config('soap_for_register')) {
     $config['disable_changepassword'] = true;
 }
 
-if (get_config('debug_mode')) {
-    error_reporting(-1);
-    ini_set('display_errors', 1);
-} else {
-    ini_set('display_errors', 0);
-    if (version_compare(PHP_VERSION, '5.3', '>=')) {
-        error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT & ~E_USER_NOTICE & ~E_USER_DEPRECATED);
-    } else {
-        error_reporting(E_ALL & ~E_NOTICE & ~E_STRICT & ~E_USER_NOTICE);
-    }
-}
+error_reporting(E_ALL);
+ini_set('display_errors', get_config('debug_mode') ? '1' : '0');
 
 require_once app_path . 'include/database.php';
 require_once app_path . 'include/user.php';
@@ -69,15 +60,8 @@ if (!empty(get_config('script_version'))) {
     exit('Use last version of config.php file.');
 }
 
-if ($config['srp6_support'] && !extension_loaded('gmp')) {
-    exit('Please enable GMP in your php.ini');
-}
-
-if ($config['captcha_type'] == 0 && !extension_loaded('gd')) {
-    exit('Please enable gd or gd2 in your php.ini');
-}
-
-if ($config['soap_for_register'] && !extension_loaded('soap')) {
+if ((get_config('soap_for_register') || get_config('2fa_support')) && !extension_loaded('soap')) {
+    http_response_code(500);
     exit('Please enable SOAP in your php.ini');
 }
 

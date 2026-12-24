@@ -131,7 +131,6 @@ class user
             }
             
             if(get_config('srp6_version') == 0) {
-                list($salt, $verifier) = getRegistrationData(strtoupper($_POST['username']), $_POST['password']);
                 $bnet_hashed_pass = strtoupper(bin2hex(strrev(hex2bin(strtoupper(hash('sha256', strtoupper(hash('sha256', strtoupper($_POST['email'])) . ':' . strtoupper($_POST['password']))))))));
                 database::$auth->insert('battlenet_accounts', [
                     'email' => $antiXss->xss_clean(strtoupper($_POST['email'])),
@@ -140,6 +139,7 @@ class user
                 
                 $bnet_account_id = database::$auth->lastInsertId();
                 $username = $bnet_account_id . '#1';
+                list($salt, $verifier) = getRegistrationData($username, $_POST['password']);
                 database::$auth->insert('account', [
                     'username' => $antiXss->xss_clean(strtoupper($username)),
                     get_core_config("salt_field") => $salt,
@@ -307,7 +307,7 @@ class user
                 ->where('username = :username')
                 ->setParameter('email', $antiXss->xss_clean(strtoupper($_POST['email'])))
                 ->setParameter('username', $antiXss->xss_clean(strtoupper($_POST['username'])));
-            $queryBuilder->executeQuery();
+            $queryBuilder->executeStatement();
 
             success_msg(lang('account_created'));
         } else {
@@ -385,26 +385,26 @@ class user
             $queryBuilder = database::$auth->createQueryBuilder();
             $queryBuilder->update('account')
                 ->set('sha_pass_hash', ':sha_pass_hash')
-                ->set('sessionkey', '')
-                ->set('v', '')
-                ->set('s', '')
+                ->set('sessionkey', "''")
+                ->set('v', "''")
+                ->set('s', "''")
                 ->where('id = :id')
                 ->setParameter('sha_pass_hash', $antiXss->xss_clean($hashed_pass))
                 ->setParameter('id', $userinfo['id']);
-            $queryBuilder->executeQuery();
+            $queryBuilder->executeStatement();
 
             $bnet_hashed_pass = strtoupper(bin2hex(strrev(hex2bin(strtoupper(hash('sha256', strtoupper(hash('sha256', strtoupper($userinfo['email'])) . ':' . strtoupper($_POST['password']))))))));
 
             $queryBuilder = database::$auth->createQueryBuilder();
             $queryBuilder->update('battlenet_accounts')
                 ->set('sha_pass_hash', ':sha_pass_hash')
-                ->set('sessionkey', '')
-                ->set('v', '')
-                ->set('s', '')
+                ->set('sessionkey', "''")
+                ->set('v', "''")
+                ->set('s', "''")
                 ->where('id = :id')
                 ->setParameter('sha_pass_hash', $antiXss->xss_clean($bnet_hashed_pass))
                 ->setParameter('id', $userinfo['battlenet_account']);
-            $queryBuilder->executeQuery();
+            $queryBuilder->executeStatement();
         } else {
             if (get_config('srp6_version') == 0) {
                 if (!verifySRP6($userinfo['username'], $_POST['old_password'], $userinfo[get_core_config("salt_field")], $userinfo[get_core_config("verifier_field")])) {
@@ -422,7 +422,7 @@ class user
                     ->setParameter('salt', $salt)
                     ->setParameter('verifier', $verifier)
                     ->setParameter('id', $userinfo['id']);
-                $queryBuilder->executeQuery();
+                $queryBuilder->executeStatement();
             }
             if (get_config('srp6_version') == 1) {
                 if (!verifySRP6BnetV1($bnetAccountInfo['email'], $_POST['old_password'], $bnetAccountInfo[get_core_config("salt_field")], $bnetAccountInfo[get_core_config("verifier_field")])) {
@@ -441,7 +441,7 @@ class user
                     ->setParameter('salt', $salt)
                     ->setParameter('verifier', $verifier)
                     ->setParameter('email', $bnetAccountInfo['email']);
-                $queryBuilder->executeQuery();
+                $queryBuilder->executeStatement();
                 
                 list($salt, $verifier) = getRegistrationDataBnetV1($bnetAccountInfo['email'], $_POST['password']);
                 
@@ -454,11 +454,11 @@ class user
                     ->setParameter('salt', $salt)
                     ->setParameter('verifier', $verifier)
                     ->setParameter('id', $bnetAccountInfo['id']);
-                $queryBuilder->executeQuery();
+                $queryBuilder->executeStatement();
             }
             if (get_config('srp6_version') == 2) {
                 if (!verifySRP6BnetV2($bnetAccountInfo['email'], $_POST['old_password'], $bnetAccountInfo[get_core_config("salt_field")], $bnetAccountInfo[get_core_config("verifier_field")])) {
-                    error_msg($bnetAccountInfo[get_core_config("salt_field")]);
+                    error_msg(lang('old_password_not_valid'));
                     return false;
                 }
                 
@@ -473,7 +473,7 @@ class user
                     ->setParameter('salt', $salt)
                     ->setParameter('verifier', $verifier)
                     ->setParameter('email', $bnetAccountInfo['email']);
-                $queryBuilder->executeQuery();
+                $queryBuilder->executeStatement();
                 
                 list($salt, $verifier) = getRegistrationDataBnetV2($bnetAccountInfo['email'], $_POST['password']);
                 
@@ -486,7 +486,7 @@ class user
                     ->setParameter('salt', $salt)
                     ->setParameter('verifier', $verifier)
                     ->setParameter('id', $bnetAccountInfo['id']);
-                $queryBuilder->executeQuery();
+                $queryBuilder->executeStatement();
             }
         }
 
@@ -541,13 +541,13 @@ class user
             $queryBuilder = database::$auth->createQueryBuilder();
             $queryBuilder->update('account')
                 ->set('sha_pass_hash', ':sha_pass_hash')
-                ->set('sessionkey', '')
-                ->set('v', '')
-                ->set('s', '')
+                ->set('sessionkey', "''")
+                ->set('v', "''")
+                ->set('s', "''")
                 ->where('id = :id')
                 ->setParameter('sha_pass_hash', $antiXss->xss_clean($hashed_pass))
                 ->setParameter('id', $userinfo['id']);
-            $queryBuilder->executeQuery();
+            $queryBuilder->executeStatement();
         } else {
             if (!verifySRP6($userinfo['username'], $_POST['old_password'], $userinfo[get_core_config("salt_field")], $userinfo[get_core_config("verifier_field")])) {
                 error_msg(lang('old_password_not_valid'));
@@ -564,7 +564,7 @@ class user
                 ->setParameter('salt', $salt)
                 ->setParameter('verifier', $verifier)
                 ->setParameter('id', $userinfo['id']);
-            $queryBuilder->executeQuery();
+            $queryBuilder->executeStatement();
         }
 
         success_msg(lang('password_changed'));
@@ -632,11 +632,14 @@ class user
             ->where('id = :id')
             ->setParameter('restore_key', $antiXss->xss_clean($restore_key))
             ->setParameter('id', $userinfo['id']);
-        $queryBuilder->executeQuery();
+        $queryBuilder->executeStatement();
 
         $restorepass_URL = get_config('baseurl') . '/index.php?restore=' . strtolower($field_acc) . '&key=' . $restore_key;
         $message = "For restore you game account open <a href='$restorepass_URL' target='_blank'>this link</a>: <BR>$restorepass_URL";
-        send_phpmailer(strtolower($userinfo['email']), lang('restore_account_password'), $message);
+        if (!send_phpmailer(strtolower($userinfo['email']), lang('restore_account_password'), $message)) {
+            error_msg(lang('error_try_again'));
+            return false;
+        }
         success_msg(lang('check_your_email'));
         return true;
     }
@@ -685,14 +688,14 @@ class user
                 $queryBuilder = database::$auth->createQueryBuilder();
                 $queryBuilder->update('account')
                     ->set('sha_pass_hash', ':sha_pass_hash')
-                    ->set('sessionkey', '')
-                    ->set('v', '')
-                    ->set('s', '')
+                    ->set('sessionkey', "''")
+                    ->set('v', "''")
+                    ->set('s', "''")
                     ->set('restore_key', '1')
                     ->where('id = :id')
                     ->setParameter('sha_pass_hash', $antiXss->xss_clean($hashed_pass))
                     ->setParameter('id', $userinfo['id']);
-                $queryBuilder->executeQuery();
+                $queryBuilder->executeStatement();
             } else {
                 list($salt, $verifier) = getRegistrationData(strtoupper($userinfo['username']), $new_password);
 
@@ -705,7 +708,7 @@ class user
                     ->setParameter('salt', $salt)
                     ->setParameter('verifier', $verifier)
                     ->setParameter('id', $userinfo['id']);
-                $queryBuilder->executeQuery();
+                $queryBuilder->executeStatement();
             }
 
             $bnet_hashed_pass = strtoupper(bin2hex(strrev(hex2bin(strtoupper(hash('sha256', strtoupper(hash('sha256', strtoupper($userinfo['email'])) . ':' . strtoupper($new_password))))))));
@@ -716,7 +719,7 @@ class user
                 ->where('id = :id')
                 ->setParameter('sha_pass_hash', $antiXss->xss_clean($bnet_hashed_pass))
                 ->setParameter('id', $userinfo['battlenet_account']);
-            $queryBuilder->executeQuery();
+            $queryBuilder->executeStatement();
         } else {
             $message = 'Your new account information : <br>Username: ' . strtolower($userinfo['username']) . '<br>Password: ' . $new_password;
             if (empty(get_config('soap_for_register'))) {
@@ -726,14 +729,14 @@ class user
                     $queryBuilder = database::$auth->createQueryBuilder();
                     $queryBuilder->update('account')
                         ->set('sha_pass_hash', ':sha_pass_hash')
-                        ->set('sessionkey', '')
-                        ->set('v', '')
-                        ->set('s', '')
+                        ->set('sessionkey', "''")
+                        ->set('v', "''")
+                        ->set('s', "''")
                         ->set('restore_key', '1')
                         ->where('id = :id')
                         ->setParameter('sha_pass_hash', $antiXss->xss_clean($hashed_pass))
                         ->setParameter('id', $userinfo['id']);
-                    $queryBuilder->executeQuery();
+                    $queryBuilder->executeStatement();
                 } else {
                     list($salt, $verifier) = getRegistrationData(strtoupper($userinfo['username']), $new_password);
 
@@ -746,7 +749,7 @@ class user
                         ->setParameter('salt', $salt)
                         ->setParameter('verifier', $verifier)
                         ->setParameter('id', $userinfo['id']);
-                    $queryBuilder->executeQuery();
+                    $queryBuilder->executeStatement();
                 }
             } else {
                 $command = str_replace('{USERNAME}', $antiXss->xss_clean(strtoupper($userinfo['username'])), get_config('soap_cp_command'));
@@ -759,7 +762,7 @@ class user
                         ->set('restore_key', '1')
                         ->where('id = :id')
                         ->setParameter('id', $userinfo['id']);
-                    $queryBuilder->executeQuery();
+                    $queryBuilder->executeStatement();
                 } else {
                     error_msg(lang('error_try_again'));
                     return false;
@@ -767,9 +770,12 @@ class user
             }
         }
 
-        send_phpmailer(strtolower($userinfo['email']), 'New Account Password', $message);
+        if (!send_phpmailer(strtolower($userinfo['email']), 'New Account Password', $message)) {
+            error_msg(lang('error_try_again'));
+            return false;
+        }
         success_msg(lang('check_your_email'));
-        return false;
+        return true;
     }
 
     public static function check_email_exists($email)
@@ -906,7 +912,7 @@ class user
 
     public static function add_password_key_to_acctbl()
     {
-        database::$auth->executeQuery("ALTER TABLE `account` ADD COLUMN `restore_key` varchar(255) NULL DEFAULT '1';");
+        database::$auth->executeStatement("ALTER TABLE `account` ADD COLUMN `restore_key` varchar(255) NULL DEFAULT '1';");
         return true;
     }
 
@@ -953,7 +959,7 @@ class user
             ->where('id = :id')
             ->setParameter('restore_key', $antiXss->xss_clean($verify_key))
             ->setParameter('id', $userinfo['id']);
-        $queryBuilder->executeQuery();
+        $queryBuilder->executeStatement();
 
         $account = $userinfo['email'];
         if (empty(get_config('battlenet_support'))) {
@@ -962,7 +968,10 @@ class user
 
         $restorepass_URL = get_config('baseurl') . '/index.php?enabletfa=' . strtolower($verify_key) . '&account=' . strtolower($account);
         $message = "Hey, to enable Two-Factor Authentication (2FA), Please open  <a href='$restorepass_URL' target='_blank'>this link</a>: <BR>$restorepass_URL";
-        send_phpmailer(strtolower($userinfo['email']), 'Enable Account 2FA', $message);
+        if (!send_phpmailer(strtolower($userinfo['email']), 'Enable Account 2FA', $message)) {
+            error_msg(lang('error_try_again'));
+            return false;
+        }
         success_msg(lang('check_your_email'));
         return true;
     }
@@ -983,21 +992,18 @@ class user
             return false;
         }
 
-        $acc_name = "";
         if (get_config('battlenet_support')) {
             if (!filter_var($account, FILTER_VALIDATE_EMAIL)) {
                 return false;
             }
 
             $userinfo = self::get_user_by_email(strtoupper($account));
-            $acc_name = $userinfo['email'];
         } else {
             if (!preg_match('/^[0-9A-Z-_]+$/', strtoupper($account))) {
                 return false;
             }
 
             $userinfo = self::get_user_by_username(strtoupper($account));
-            $acc_name = $userinfo['username'];
         }
 
         if (empty($userinfo['email'])) {
@@ -1008,32 +1014,34 @@ class user
             return false;
         }
 
-        $ga = new PHPGangsta_GoogleAuthenticator();
-        $tfa_key = $ga->createSecret();
+        $accountName = get_config('battlenet_support') ? $userinfo['email'] : $userinfo['username'];
+        [$tfa_key, $qrCode] = create_2fa_enrollment($accountName);
 
         $queryBuilder = database::$auth->createQueryBuilder();
         $queryBuilder->update('account')
             ->set('restore_key', '1')
             ->where('id = :id')
             ->setParameter('id', $userinfo['id']);
-        $queryBuilder->executeQuery();
+        $queryBuilder->executeStatement();
 
         $command = str_replace('{USERNAME}', $antiXss->xss_clean(strtoupper($userinfo['username'])), get_config('soap_2d_command'));
         RemoteCommandWithSOAP($command);
         $command = str_replace('{USERNAME}', $antiXss->xss_clean(strtoupper($userinfo['username'])), get_config('soap_2e_command'));
         $command = str_replace('{SECRET}', $tfa_key, $command);
-        RemoteCommandWithSOAP($command);
-
-        $acc_name = str_replace('-', '', $acc_name);
-        $acc_name = str_replace('.', '', $acc_name);
-        $acc_name = str_replace('_', '', $acc_name);
-        $acc_name = str_replace('@', '', $acc_name);
+        if (!RemoteCommandWithSOAP($command)) {
+            error_msg(lang('error_try_again'));
+            return false;
+        }
 
         $message = 'Two-Factor Authentication (2FA) enabled on your account.<br>Please scan the barcode with Google Authenticator.<BR>';
-        $message .= '<img src="' . $ga->getQRCodeGoogleUrl($acc_name, $tfa_key) . '"><BR>';
+        $message .= '<img src="cid:account-2fa" alt="Authenticator QR code"><BR>';
         $message .= 'or you can add this code to Google Authenticator: <B>' . $tfa_key . '</B>.<BR>';
 
-        send_phpmailer(strtolower($userinfo['email']), 'Account 2FA enabled', $message);
+        if (!send_phpmailer(strtolower($userinfo['email']), 'Account 2FA enabled', $message, $qrCode)) {
+            error_msg(lang('error_try_again'));
+            return false;
+        }
         success_msg(lang('check_your_email'));
+        return true;
     }
 }

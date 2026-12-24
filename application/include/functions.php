@@ -5,8 +5,11 @@
  * @link    https://masterking32.com
  **/
 
+use BaconQrCode\Renderer\GDLibRenderer;
+use BaconQrCode\Writer;
+use PHPMailer\PHPMailer\Exception as MailException;
 use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception;
+use PragmaRX\Google2FA\Google2FA;
 
 $error_msg = "";
 $success_msg = "";
@@ -133,7 +136,18 @@ function get_human_time_from_sec($seconds)
     return $now->diff($now->add($interval))->format('%a:%h:%i');
 }
 
-function send_phpmailer($email, $subject, $message)
+function create_2fa_enrollment(string $account): array
+{
+    $authenticator = new Google2FA();
+    // Keep the 16-character Base32 format expected by existing SOAP commands.
+    $secret = $authenticator->generateSecretKey(16);
+    $uri = $authenticator->getQRCodeUrl(get_config('page_title'), $account, $secret);
+    $png = (new Writer(new GDLibRenderer(256)))->writeString($uri);
+
+    return [$secret, $png];
+}
+
+function send_phpmailer($email, $subject, $message, ?string $qrCode = null): bool
 {
     try {
         $mail = new PHPMailer(true);
@@ -159,13 +173,17 @@ function send_phpmailer($email, $subject, $message)
         $mail->Subject = $subject;
         $mail->Body = $message;
 
-        $mail->send();
-    } catch (Exception $e) {
-        if (get_config('debug_mode')) {
-            echo 'Message: ' . $e->getMessage();
+        if ($qrCode !== null) {
+            $mail->addStringEmbeddedImage($qrCode, 'account-2fa', 'authenticator.png', 'base64', 'image/png');
         }
+
+        return $mail->send();
+    } catch (MailException $e) {
+        if (get_config('debug_mode')) {
+            error_log($e->getMessage());
+        }
+        return false;
     }
-    return true;
 }
 
 function generateRandomString($length = 10)
@@ -190,14 +208,14 @@ function RemoteCommandWithSOAP($COMMAND)
         $conn = new SoapClient(NULL, array(
             'location' => 'http://' . get_config('soap_host') . ':' . get_config('soap_port') . '/',
             'uri' => get_config('soap_uri'),
-            'style' => get_config('soap_style'),
+            'style' => in_array(get_config('soap_style'), [SOAP_DOCUMENT, 'SOAP_DOCUMENT'], true) ? SOAP_DOCUMENT : SOAP_RPC,
             'login' => get_config('soap_username'),
             'password' => get_config('soap_password')
         ));
         $conn->executeCommand(new SoapParam($COMMAND, 'command'));
         unset($conn);
         return true;
-    } catch (Exception $e) {
+    } catch (SoapFault) {
         return false;
     }
 }
@@ -220,7 +238,7 @@ function validate_hcaptcha()
         curl_setopt($verify, CURLOPT_RETURNTRANSFER, true);
         $response = curl_exec($verify);
         $responseData = json_decode($response);
-        if ($responseData->success) {
+        if (!empty($responseData->success)) {
             return true;
         }
     } catch (Exception $e) {
@@ -241,7 +259,7 @@ function validate_recaptcha()
         curl_setopt($verify, CURLOPT_RETURNTRANSFER, true);
         $response = curl_exec($verify);
         $responseData = json_decode($response, true);
-        if ($responseData["success"] == true) {
+        if (!empty($responseData["success"])) {
             return true;
         }
     } catch (Exception $e) {
@@ -394,8 +412,9 @@ function calculateSRP6VerifierBnetV1($email, $password, $salt)
     $N = gmp_init('86A7F6DEEB306CE519770FE37D556F29944132554DED0BD68205E27F3231FEF5A10108238A3150C59CAF7B0B6478691C13A6ACF5E1B5ADAFD4A943D4A21A142B800E8A55F8BFBAC700EB77A7235EE5A609E350EA9FC19F10D921C2FA832E4461B7125D38D254A0BE873DFC27858ACB3F8B9F258461E4373BC3A6C2A9634324AB', 16);
 
     // calculate x
-    $srpPassword = hash('sha256',strtoupper($username . ':' . $password), TRUE);    
-    $x = hash('sha256', $salt . $srpPassword, TRUE);
+    $username = strtoupper(hash('sha256', strtoupper($email)));
+    $srpPassword = hash('sha256', $username . ':' . strtoupper($password), true);
+    $x = gmp_import(hash('sha256', $salt . $srpPassword, true), 1, GMP_LSW_FIRST);
 
     // g^h2 mod N
     $verifier = gmp_powm($g, $x, $N);
@@ -403,8 +422,8 @@ function calculateSRP6VerifierBnetV1($email, $password, $salt)
     // convert back to a byte array (little-endian)
     $verifier = gmp_export($verifier, 1, GMP_LSW_FIRST);
 
-    // pad to 256 bytes, remember that zeros go on the end in little-endian!
-    $verifier = str_pad($verifier, 256, chr(0), STR_PAD_RIGHT);
+    // The v1 verifier is 128 bytes, stored little-endian.
+    $verifier = str_pad($verifier, 128, chr(0), STR_PAD_RIGHT);
 
     // done!
     return $verifier;
@@ -487,15 +506,15 @@ function getRegistrationDataBnetV2($email, $password)
 //From TrinityCore/AOWOW
 function verifySRP6($user, $pass, $salt, $verifier)
 {
-    $g = gmp_init(7);
-    $N = gmp_init('894B645E89E1535BBDAD5B8B290650530801B18EBFBF5E8FAB3C82872A3E9BB7', 16);
-    $x = gmp_import(
-        sha1($salt . sha1(strtoupper($user . ':' . $pass), TRUE), TRUE),
-        1,
-        GMP_LSW_FIRST
-    );
-    $v = gmp_powm($g, $x, $N);
-    return ($verifier === str_pad(gmp_export($v, 1, GMP_LSW_FIRST), 32, chr(0), STR_PAD_RIGHT));
+    if (get_config('server_core') == 5) {
+        if (strlen($salt) !== 64 || !ctype_xdigit($salt)) {
+            return false;
+        }
+        $expected = calculateSRP6Verifier($user, $pass, hex2bin($salt));
+        return hash_equals(strtoupper(bin2hex($expected)), strtoupper($verifier));
+    }
+
+    return hash_equals(calculateSRP6Verifier($user, $pass, $salt), $verifier);
 }
 
 function verifySRP6BnetV1($email, $pass, $salt, $verifier)
