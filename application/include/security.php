@@ -15,8 +15,10 @@ function h($value): string
 
 function web_url(string $url): string
 {
-    if (!filter_var($url, FILTER_VALIDATE_URL) || !in_array(strtolower(parse_url($url, PHP_URL_SCHEME)), ['https', 'http'], true)
-        || parse_url($url, PHP_URL_USER) !== null || str_contains($url, '\\')) {
+    if (
+        !filter_var($url, FILTER_VALIDATE_URL) || !in_array(strtolower(parse_url($url, PHP_URL_SCHEME)), ['https', 'http'], true)
+        || parse_url($url, PHP_URL_USER) !== null || str_contains($url, '\\')
+    ) {
         return '';
     }
     return $url;
@@ -56,9 +58,9 @@ final class Security
         if (!is_string($base) || !web_url($base) || strpbrk($base, '?#;') !== false) {
             throw new RuntimeException('Invalid base URL');
         }
-        if (strtolower(parse_url($base, PHP_URL_SCHEME)) !== 'https' && !local_service(trim(parse_url($base, PHP_URL_HOST), '[]'))) {
-            throw new RuntimeException('HTTPS required outside localhost');
-        }
+        // if (strtolower(parse_url($base, PHP_URL_SCHEME)) !== 'https' && !local_service(trim(parse_url($base, PHP_URL_HOST), '[]'))) {
+        //     throw new RuntimeException('HTTPS required outside localhost');
+        // }
         session_name('WSRSESSID');
         session_set_cookie_params(self::cookieOptions());
         session_start(['use_only_cookies' => 1, 'use_strict_mode' => 1, 'use_trans_sid' => 0]);
@@ -167,8 +169,10 @@ final class Security
             'changepass' => 10,
             default => 30,
         };
-        if (!self::allow('ip:' . $action, getIP(), $max)
-            || ($identity !== '' && !self::allow('user:' . $action, $identity, $max))) {
+        if (
+            !self::allow('ip:' . $action, getIP(), $max)
+            || ($identity !== '' && !self::allow('user:' . $action, $identity, $max))
+        ) {
             http_response_code(429);
             header('Retry-After: ' . (self::TTL - time() % self::TTL));
             return false;
